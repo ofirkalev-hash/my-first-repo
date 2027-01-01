@@ -425,6 +425,132 @@
         padding: 15px;
       }
     }
+
+    .symbol {
+      display: inline-block;
+      vertical-align: middle;
+      width: 20px;
+      height: 20px;
+      border-radius: 0;
+      margin-inline-end: 6px;
+    }
+    .homeLink {
+      background: #fffafd;
+      border-color: #ae9cbe;
+    }
+    main.landing {
+      width: min(820px, 94%);
+      margin: 0 auto 30px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+    }
+    #landing h1 {
+      margin: 12px 0 22px;
+    }
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .choice {
+      display: grid;
+      justify-items: start;
+      gap: 7px;
+      padding: 20px;
+      background: #fffaf9;
+      border-radius: 20px;
+      border: 1px solid #e3d9ef;
+      text-align: right;
+      font-size: 20px;
+      box-shadow: 0 6px 16px #49316c09;
+    }
+    .choice small {
+      font-weight: normal;
+    }
+    .choice .symbol {
+      width: 38px;
+      height: 38px;
+      padding: 8px;
+      background: #eee6fa;
+      color: #62418b;
+      border-radius: 13px;
+      margin-bottom: 4px;
+    }
+    .choice:hover {
+      background: #faf5ff;
+      border-color: #8767af;
+    }
+    .practice {
+      margin-top: 22px;
+      background: #fffbf7;
+      border: 1px solid #e3d9ef;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .practice > svg {
+      border-radius: 0;
+      width: 100%;
+      max-height: 132px;
+      background: #f4eafd;
+    }
+    .practiceBody {
+      padding: 24px;
+    }
+    .practiceBody h2 {
+      margin: 12px 0 4px;
+      line-height: 1.35;
+    }
+    .practiceBody p {
+      margin: 6px 0 18px;
+      color: #635574;
+      font-size: 16px;
+    }
+    .real {
+      background: #def1e9;
+      color: #225548;
+    }
+    #demoResults h2 {
+      font-size: 21px;
+    }
+    #demoResults h1 {
+      margin-bottom: 6px;
+    }
+    @media (max-width: 570px) {
+      .shortcuts {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .choice {
+        padding: 11px 14px;
+        grid-template-columns: auto 1fr;
+        column-gap: 9px;
+        row-gap: 0;
+        font-size: 17px;
+        border-radius: 16px;
+      }
+      .choice .symbol {
+        grid-row: 1/3;
+        align-self: center;
+        margin: 0;
+      }
+      .practice {
+        margin-top: 14px;
+      }
+      .practiceBody {
+        padding: 17px;
+      }
+      .practiceBody h2 {
+        font-size: 21px;
+      }
+      #landing h1 {
+        margin: 6px 0 15px;
+      }
+      #tools:has(.homeLink) {
+        flex-wrap: wrap;
+      }
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -479,7 +605,221 @@
       live = false;
     const art =
       '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#f4eafd"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#d8c6ef" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#b49bd7" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#9074b7" d="M0 89 Q135 64 306 125H0"/></svg>';
-    function view(h, tools = "") {
+    let screen = 0;
+    const icons = {
+      plus: "M12 5v14M5 12h14",
+      folder:
+        "M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18",
+      chart: "M4 20h16M6 16v-5M12 16V4M18 16V8",
+      house: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+      play: "M7 4v16l13-8Z",
+    };
+    function icon(k) {
+      return (
+        '<svg class="symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+        icons[k] +
+        '"/></svg>'
+      );
+    }
+    function startPage() {
+      if (live || busy) return;
+      if ($("#demoQuestion")) saveCurrent();
+      if (dirty) saveDraft();
+      const inProgress = $("#demoQuestion") || $("#demoReview");
+      if (inProgress)
+        paused = {
+          survey: s,
+          step: $("#demoReview") ? "review" : "question",
+          active: s.qs[i],
+          index: i,
+          entries: new Map(s.qs.map((q, n) => [q, { type: q.k, value: a[n] }])),
+        };
+      data = null;
+      activeSurvey = -1;
+      const action = (k, title, sub, fn) =>
+        '<button class="choice" onclick="' +
+        fn +
+        '">' +
+        icon(k) +
+        "<span>" +
+        title +
+        "</span><small>" +
+        sub +
+        "</small></button>";
+      const ready = valid(s);
+      view(
+        '<div id="landing"><h1>דף הבית</h1><div class="shortcuts">' +
+          action("plus", "סקר חדש", "יצירת שאלון ריק", "fresh()") +
+          action("folder", "הסקרים שלי", "ניהול, עריכה ושכפול", "manage()") +
+          (!local
+            ? action(
+                "chart",
+                "תוצאות המחקר",
+                "מענים מסקרים פעילים",
+                "research()",
+              )
+            : "") +
+          '</div><section class="practice">' +
+          art +
+          '<div class="practiceBody"><span class="tag">סביבת דמו</span><h2>' +
+          esc(s.title || "טיוטה ללא שם") +
+          "</h2><p>" +
+          (ready
+            ? "אפשר להתנסות בשאלון בלי להוסיף תשובות למחקר."
+            : "סיימי לערוך את הטיוטה כדי להתחיל בדמו.") +
+          '</p><div class="actions">' +
+          (ready
+            ? B(
+                icon("play") +
+                  (paused && paused.step !== "intro"
+                    ? "המשך הדמו"
+                    : "מענה לדוגמה"),
+                "preview()",
+                "go",
+              )
+            : "") +
+          B("עריכת הסקר", "editor()") +
+          B("תוצאות ניסיון", "trialHub()") +
+          "</div></div></section></div>",
+        "",
+        true,
+      );
+    }
+    function research() {
+      if (live || local) return;
+      view(
+        '<div id="catalog"><span class="tag real">מחקר</span><h1>תוצאות המחקר</h1><p class="meta">כאן מופיעות רק תשובות שנשלחו דרך קישורי המענה של הסקרים הפעילים.</p><div id="published" data-results="yes"></div></div>',
+        B("הסקרים שלי", "manage()"),
+      );
+      connectSurveys();
+    }
+    function trialHub() {
+      if (
+        trials.size === 1 &&
+        trial &&
+        trials.get(draftId || "sample") === trial &&
+        JSON.stringify(trial.s) === JSON.stringify(s)
+      )
+        return previewResults();
+      const entries = Array.from(trials.entries()).reverse();
+      view(
+        '<span class="tag">סביבת דמו</span><h1>תוצאות ניסיון</h1><p>רק ניסיונות מהלשונית הזו. רענון הדף ימחק אותם.</p>' +
+          (entries.length
+            ? entries
+                .map(([uid, item], j) =>
+                  renderCard(
+                    "דמו",
+                    item.s.title,
+                    item.rows.length + " ניסיונות",
+                    B("צפייה בניסיונות", "selectTrial(" + j + ")", "go"),
+                  ),
+                )
+                .join("")
+            : "<p>עוד אין ניסיונות. בסיום הדמו יופיעו כאן התשובות שלך.</p>") +
+          '<div class="actions">' +
+          (valid(s) ? B("מענה לדוגמה", "preview()", "go") : "") +
+          B("עריכת הסקר", "editor()") +
+          "</div>",
+      );
+    }
+    function selectTrial(j) {
+      const [uid, item] = Array.from(trials.entries()).reverse()[j];
+      if (
+        uid !== (draftId || "sample") ||
+        JSON.stringify(item.s) !== JSON.stringify(s)
+      ) {
+        const matching =
+          uid === "sample" ||
+          (drafts.has(uid) &&
+            JSON.stringify(drafts.get(uid).s) === JSON.stringify(item.s));
+        switchSurvey(
+          item.s,
+          matching ? (uid === "sample" ? null : uid) : crypto.randomUUID(),
+          !matching,
+        );
+      }
+      trial = item;
+      previewResults();
+    }
+    function demoPanel(t) {
+      if (activeSurvey !== -1 || !data || data !== trial) return;
+      const rows = data.rows,
+        qs = data.s.qs;
+      let html = "";
+      if (t === 1) {
+        html =
+          '<label>בחירת ניסיון<select onchange="person=+this.value;demoPanel(1)">' +
+          rows
+            .map(
+              (_, j) =>
+                '<option value="' +
+                j +
+                '" ' +
+                (j === person ? "selected" : "") +
+                ">ניסיון " +
+                (j + 1) +
+                "</option>",
+            )
+            .join("") +
+          "</select></label>";
+      }
+      html += qs
+        .map(
+          (q, n) =>
+            "<article><small>שאלה " +
+            (n + 1) +
+            "</small><h3>" +
+            esc(q.t) +
+            "</h3>" +
+            (t === 2
+              ? chart(q, n)
+              : t === 1
+                ? cell(person, n)
+                : rows
+                    .map(
+                      (_, m) =>
+                        '<div class="entry"><small>ניסיון ' +
+                        (m + 1) +
+                        "</small>" +
+                        cell(m, n) +
+                        "</div>",
+                    )
+                    .join("")) +
+            "</article>",
+        )
+        .join("");
+      $("#out").innerHTML = html;
+      document
+        .querySelectorAll("#switch button")
+        .forEach((b, n) => b.setAttribute("aria-pressed", String(t === n)));
+    }
+    function previewResults() {
+      if (live || !trial?.rows.length) return trialHub();
+      data = trial;
+      activeSurvey = -1;
+      person = 0;
+      view(
+        '<section id="demoResults"><span class="tag">דמו בלבד</span><h1>תוצאות ניסיון</h1><h2>' +
+          esc(trial.s.title) +
+          '</h2><p class="meta">הניסיונות נשמרים בלשונית עד לרענון ואינם נספרים במחקר.</p><div class="actions">' +
+          B("מענה נוסף", "home()", "go") +
+          B("חזרה לעורך", "editor()") +
+          '</div><div id="switch" role="group" aria-label="תצוגת ניסיונות">' +
+          ["לפי תשובות", "לפי ניסיון", "סטטיסטיקה"]
+            .map((label, j) => B(label, "demoPanel(" + j + ")"))
+            .join("") +
+          '</div><section id="out"></section></section>',
+        trials.size > 1 ? B("כל הניסיונות", "trialHub()") : "",
+      );
+      demoPanel(0);
+    }
+
+    function view(h, tools = "", landing = false) {
+      screen++;
+      $("main").classList.toggle("landing", landing);
+      if (!live && !landing)
+        tools = B(icon("house") + "דף הבית", "startPage()", "homeLink") + tools;
+
       $("main").classList.toggle("catalogPage", h.includes('id="catalog"'));
       $("#tools").innerHTML = tools;
       $("main").innerHTML = h + '<p role="alert" id="err"></p>';
@@ -554,7 +894,8 @@
       }
       i = 0;
       view(
-        art +
+        (live ? "" : '<span class="tag">מענה בדמו</span><br><br>') +
+          art +
           "<h1>" +
           esc(s.title) +
           "</h1><p>" +
@@ -575,8 +916,6 @@
         live
           ? ""
           : editButton("intro") +
-              B("הסקרים שלי", "manage()") +
-              B("סקר חדש", "fresh()") +
               (trial ? B("תוצאות ניסיון", "previewResults()") : ""),
       );
     }
@@ -993,7 +1332,8 @@
             "</div><small>הקול עשוי לזהות אותך. אפשר להאזין ולמחוק לפני השליחה.</small>";
       }
       view(
-        h +
+        (live ? "" : '<span class="tag" id="demoQuestion">דמו בלבד</span>') +
+          h +
           "<nav>" +
           B("→ חזרה", "move(-1)") +
           B(
@@ -1052,7 +1392,8 @@
         return error("נדרשת תשובה לשאלה זו לפני הסיום.");
       }
       view(
-        "<h1>רגע לפני הסיום</h1>" +
+        (live ? "" : '<span class="tag" id="demoReview">דמו בלבד</span>') +
+          "<h1>רגע לפני הסיום</h1>" +
           s.qs
             .map(
               (q, j) =>
@@ -1086,6 +1427,7 @@
           if (!trial || JSON.stringify(trial.s) !== JSON.stringify(s))
             trial = { s: structuredClone(s), rows: [] };
           trial.rows.push({ a: structuredClone(a), text: [] });
+          trials.set(draftId || "sample", trial);
         }
         a = [];
         view(
@@ -1093,7 +1435,7 @@
             "<h1>תודה על הזמן שלך.</h1>" +
             (live
               ? "התשובות התקבלו."
-              : "המענה נשאר בלשונית הזאת בלבד עד לרענון או לסיום הדגמה של שאלון שונה.<nav>" +
+              : "הדמו הסתיים. המענה נשאר בלשונית בלבד עד לרענון.<nav>" +
                 B("צפייה בתוצאות הניסיון", "previewResults()", "go") +
                 B("חזרה לעורך", "editor()") +
                 B("התחלה מחדש", "home()") +
@@ -1447,8 +1789,6 @@
       }
     }
     function switchSurvey(form, uid = null, isVersion = false) {
-      if (trial && JSON.stringify(trial.s) === JSON.stringify(s))
-        trials.set(draftId || "sample", trial);
       s = structuredClone(form);
       draftId = uid;
       version = isVersion;
@@ -1561,6 +1901,21 @@
       }
     }
     function drawPublished() {
+      if ($("#published").dataset.results) {
+        $("#published").innerHTML = list.length
+          ? list
+              .map((r, j) =>
+                renderCard(
+                  "מחקר פעיל",
+                  r.title,
+                  r.count + " מענים",
+                  B("צפייה בתוצאות", "results(" + j + ")", "go"),
+                ),
+              )
+              .join("")
+          : "<p>עדיין אין סקרים פעילים. לפתיחת איסוף עברו לעורך מתוך הסקרים שלי.</p>";
+        return;
+      }
       $("#published").innerHTML =
         (hosted
           ? '<div class="row"><small>איסוף פרטי · הקישור מחייב גישה לאתר</small>' +
@@ -1599,7 +1954,7 @@
       if (!box) return;
       box.innerHTML = '<p role="status">מתחברים לאיסוף הפרטי…</p>';
       try {
-        if (!(await auth())) throw Error();
+        if (!(await auth()) || !box.isConnected) return;
         const rows = await api("list");
         if (!box.isConnected) return;
         retryLogin = false;
@@ -1620,8 +1975,7 @@
     async function manage() {
       if (live) return;
       saveDraft();
-      if (trial && JSON.stringify(trial.s) === JSON.stringify(s))
-        trials.set(draftId || "sample", trial);
+
       view(
         '<div id="catalog"><h1>הסקרים שלי</h1><p class="meta">בדמו אפשר לנסות את השאלות בלי להוסיף מענה לתוצאות המחקר.</p><div id="published"></div><h2>טיוטות ודמו</h2><small>הטיוטות נשמרות בדפדפן הזה. לגיבוי אפשר להוריד קובץ מהעורך.</small><section id="draftList"></section></div>',
         B("＋ סקר חדש", "fresh()", "go") + B("חזרה לעורך", "editor()"),
@@ -1870,12 +2224,9 @@
       $("#out").innerHTML = h;
     }
     function dashboard() {
+      if (activeSurvey < 0) return;
       view(
-        '<span class="tag">' +
-          (activeSurvey < 0
-            ? "תוצאות ניסיון · בזיכרון הלשונית בלבד"
-            : "תוצאות הסקר") +
-          "</span><h1>" +
+        '<span class="tag real">תוצאות המחקר</span><h1>' +
           esc(data.s.title) +
           "</h1><p>" +
           data.rows.length +
@@ -1887,11 +2238,7 @@
           B("ייצוא תוצאות ותמלולים", "exportResults()") +
           (activeSurvey >= 0 ? B("רענון תוצאות", "refreshData()") : "") +
           "</div>",
-        activeSurvey < 0
-          ? B("חזרה לעורך", "editor()") +
-              B("מענה נוסף", "home()") +
-              B("הסקרים שלי", "manage()")
-          : B("הסקרים שלי", "manage()"),
+        B("כל תוצאות המחקר", "research()"),
       );
       panelResults(tabIndex);
     }
@@ -1906,7 +2253,9 @@
     }
     async function results(j, refresh = false) {
       try {
+        const before = screen;
         const next = await api("data/" + list[j].id);
+        if (screen !== before) return;
         if (!refresh) {
           person = 0;
           tabIndex = 0;
@@ -1926,13 +2275,6 @@
         return;
       results(activeSurvey, true);
     }
-    function previewResults() {
-      data = trial;
-      person = 0;
-      tabIndex = 0;
-      activeSurvey = -1;
-      dashboard();
-    }
     function draftText(m, n, text) {
       let r = data.rows[m];
       (r.drafts ??= {})[n] = text;
@@ -1943,6 +2285,7 @@
     }
     async function voiceUrl(m, n) {
       let x = data.rows[m].a[n];
+      if (activeSurvey < 0 && x.voice === true) throw Error();
       if (x.voice === true) x.voice = (await api(route("voice", m, n))).voice;
       return x.voice;
     }
@@ -2050,6 +2393,6 @@
           home();
         })
         .catch(() => view("הסקר אינו זמין."));
-    } else home();
+    } else startPage();
   </script>
 </html>
