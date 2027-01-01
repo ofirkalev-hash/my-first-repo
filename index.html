@@ -359,6 +359,72 @@
         padding: 9px;
       }
     }
+
+    main.catalogPage {
+      width: min(990px, 94%);
+      margin-top: 20px;
+    }
+    #draftList,
+    #published {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    #published > :not(article) {
+      grid-column: 1/-1;
+      margin: 0;
+    }
+    .surveyCard {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border: 1px solid #ded3ea;
+      border-radius: 21px;
+      background: linear-gradient(145deg, #fff, #faf5ff);
+      padding: 20px;
+      box-shadow: 0 4px 16px #58378409;
+    }
+    .surveyCard h2 {
+      font-size: 22px;
+      line-height: 1.35;
+      margin: 16px 0 20px;
+    }
+    .surveyCard .actions {
+      margin-top: auto;
+    }
+    .surveyCard .actions button {
+      flex: 1 1 auto;
+      padding-inline: 12px;
+    }
+    .surveyCard summary {
+      cursor: pointer;
+      color: #583784;
+    }
+    #published .tag {
+      background: #e1f4ea;
+      color: #235e50;
+    }
+    @media (max-width: 560px) {
+      #tools {
+        max-width: 100%;
+        gap: 4px;
+      }
+      header:has(#tools button:nth-child(3)) strong {
+        display: none;
+      }
+      header:has(#tools button:nth-child(3)) #tools {
+        width: 100%;
+        justify-content: center;
+      }
+      #tools button {
+        font-size: 14px;
+        padding-inline: 8px;
+      }
+      .surveyCard {
+        padding: 15px;
+      }
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -414,6 +480,7 @@
     const art =
       '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#f4eafd"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#d8c6ef" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#b49bd7" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#9074b7" d="M0 89 Q135 64 306 125H0"/></svg>';
     function view(h, tools = "") {
+      $("main").classList.toggle("catalogPage", h.includes('id="catalog"'));
       $("#tools").innerHTML = tools;
       $("main").innerHTML = h + '<p role="alert" id="err"></p>';
       $("main").focus();
@@ -421,6 +488,7 @@
     }
     function error(t) {
       $("#err").textContent = t;
+      if (t) $("#err").scrollIntoView({ block: "nearest" });
     }
     async function api(path, data) {
       let r = await fetch("./api/" + path, {
@@ -507,7 +575,8 @@
         live
           ? ""
           : editButton("intro") +
-              (!local ? " " + B("הסקרים שלי", "manage()") : "") +
+              B("הסקרים שלי", "manage()") +
+              B("סקר חדש", "fresh()") +
               (trial ? B("תוצאות ניסיון", "previewResults()") : ""),
       );
     }
@@ -597,6 +666,7 @@
       delete q.url;
       delete q.kind;
       if (item) Object.assign(q, item);
+      changed();
       $("#media" + j).outerHTML = panel(q, j);
       $("#media" + j).scrollIntoView({ block: "nearest" });
     }
@@ -1057,12 +1127,6 @@
     function blank() {
       return { t: "", k: 0, o: "" };
     }
-    function fresh() {
-      if (confirm("לפתוח טיוטה חדשה במקום הטיוטה הנוכחית?")) {
-        s = { title: "", intro: "", qs: [blank()] };
-        editor();
-      }
-    }
     function change(j, d) {
       if (
         d === 0 &&
@@ -1073,15 +1137,23 @@
       if (d === 0) s.qs.splice(j, 1);
       else if (s.qs[j + d]) [s.qs[j + d], s.qs[j]] = [s.qs[j], s.qs[j + d]];
       editor(Math.max(0, j + d));
+      changed();
     }
     function add() {
       s.qs.push(blank());
       editor(s.qs.length - 1);
+      changed();
     }
     function editor(f) {
       if (paused?.survey !== s) paused = null;
       view(
-        "<h1>עריכת סקר</h1><small>טיוטה בדפדפן · אפשר להוריד עותק לפני היציאה</small>" +
+        "<h1>" +
+          (version ? "עריכת גרסה חדשה" : s.title ? "עריכת סקר" : "סקר חדש") +
+          "</h1>" +
+          (version ? "<p>הגרסה המקורית ותוצאותיה נשארות ללא שינוי.</p>" : "") +
+          '<div class="row">' +
+          B("שמירת טיוטה", "saveDraft(true)") +
+          '<small id="saveState" role="status">שמירה אוטומטית בדפדפן בעת עריכה</small></div>' +
           field("כותרת", "title", s.title) +
           field("פתיח ומטרת המחקר", "intro", s.intro, "", true) +
           s.qs
@@ -1100,7 +1172,7 @@
                 field("נוסח השאלה", "t", q.t, j) +
                 '<label>אופן המענה<select onchange="s.qs[' +
                 j +
-                "].k=+this.value;editor(" +
+                "].k=+this.value;changed();editor(" +
                 j +
                 ')">' +
                 types
@@ -1142,7 +1214,7 @@
           '</nav><label>טעינת טיוטה מקובץ<input type="file" accept=".json" onchange="loadFile(this)"></label>',
         B("חזרה למענה", "preview()", "go") +
           B("סקר חדש", "fresh()") +
-          (!local ? B("ניהול", "manage()") : ""),
+          B("ניהול", "manage()"),
       );
       if (f != null) $("#q" + f)?.scrollIntoView();
     }
@@ -1178,13 +1250,16 @@
           !v.qs.every((q) => Number.isInteger(q.k) && types[q.k])
         )
           throw Error();
-        s = v;
+        saveDraft();
+        switchSurvey(v, crypto.randomUUID());
         editor();
+        saveDraft(true);
       } catch {
         error("לא ניתן לקרוא את הטיוטה.");
       }
     }
     function preview() {
+      if (dirty) saveDraft();
       if (!valid(s)) {
         $("#err").scrollIntoView({ block: "center" });
         return error(
@@ -1247,12 +1322,7 @@
         try {
           const state = await api("configured");
           if (!state.ready) {
-            if (
-              !confirm(
-                "להגדיר את הדפדפן הזה לניהול הסקרים באתר הפרטי? קוד גיבוי יוצג לשמירה פרטית.",
-              )
-            )
-              return false;
+            if (!(await confirmSetup())) return false;
             key = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
               x.toString(16).padStart(2, "0"),
             ).join("");
@@ -1264,7 +1334,9 @@
             return true;
           }
           try {
-            key = localStorage.getItem("benachat-owner") || "";
+            key = retryLogin
+              ? ""
+              : localStorage.getItem("benachat-owner") || "";
           } catch {}
           if (key) return true;
         } catch {
@@ -1308,48 +1380,299 @@
         error("הפרסום נכשל. בדקי הרשאה והגדרות שרת או מפתח AI.");
       }
     }
-    let list = [];
-    async function manage() {
-      if (!(await auth())) return;
+    let retryLogin = false,
+      list = [],
+      draftId = null,
+      version = false,
+      saving,
+      dbPromise,
+      dirty = false;
+    const drafts = new Map(),
+      trials = new Map();
+    function draftStore() {
+      if (!dbPromise)
+        dbPromise = new Promise((ok, no) => {
+          const req = indexedDB.open("benachat-workspace", 1);
+          req.onupgradeneeded = () =>
+            req.result.createObjectStore("drafts", { keyPath: "id" });
+          req.onsuccess = () => ok(req.result);
+          req.onerror = () => no(req.error);
+          req.onblocked = () => no(Error());
+        });
+      return dbPromise;
+    }
+    function savedLabel(msg) {
+      if ($("#saveState")) $("#saveState").textContent = msg;
+    }
+    function changed() {
+      if (live || !$("#saveState")) return;
+      dirty = true;
+      clearTimeout(saving);
+      savedLabel("שומרת טיוטה…");
+      saving = setTimeout(() => saveDraft(), 450);
+    }
+    document.addEventListener("input", (e) => {
+      if (e.target.closest("main") && e.target.type !== "file") changed();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && dirty) saveDraft();
+    });
+    async function saveDraft(force = false) {
+      clearTimeout(saving);
+      if (live || (!dirty && !force)) return;
+      if (!draftId || draftId.startsWith("demo-"))
+        draftId = crypto.randomUUID();
+      const item = {
+        id: draftId,
+        s: structuredClone(s),
+        updated: Date.now(),
+        version,
+      };
+      drafts.set(item.id, item);
+      dirty = false;
       try {
-        list = await api("list");
-        view(
-          "<h1>הסקרים שלי</h1>" +
-            (hosted
-              ? '<p class="meta">האתר פרטי. קישור המענה פועל רק למי שיש גישה לאתר. למענה ניסיוני ללא שמירה חזרו לעורך.</p>' +
-                B("קוד גיבוי", "showCode()")
-              : "") +
-            (!list.length
-              ? "<p>אין עדיין סקרים לאיסוף. פתחו את העורך ובחרו באפשרות האיסוף בתחתית העמוד.</p>"
-              : "") +
-            list
-              .map(
-                (r, j) =>
-                  "<article><b>" +
-                  esc(r.title) +
-                  "</b> · " +
-                  r.count +
-                  ' מענים<label>קישור למענה<input readonly onclick="this.select()" value="' +
-                  esc(location.origin + location.pathname + "?s=" + r.id) +
-                  '"></label>' +
-                  B("צפייה בתוצאות", "results(" + j + ")", "go") +
-                  B("פתיחת מענה", "openSurvey(" + j + ")") +
-                  "</article>",
-              )
-              .join(""),
-          B("חזרה לעורך", "editor()"),
-        );
+        const db = await draftStore();
+        await new Promise((ok, no) => {
+          const tx = db.transaction("drafts", "readwrite");
+          tx.oncomplete = ok;
+          tx.onabort = no;
+          tx.objectStore("drafts").put(item);
+        });
+        if (item.id === draftId && !dirty)
+          savedLabel("הטיוטה נשמרה בדפדפן הזה");
       } catch {
-        key = "";
-        if (hosted)
-          try {
-            localStorage.removeItem("benachat-owner");
-          } catch {}
-        error("אין גישה לניהול. בדקי את קוד הניהול.");
+        item.temporary = true;
+        if (item.id === draftId)
+          savedLabel("נשמר רק בלשונית. לגיבוי לחצו על הורדת טיוטה.");
       }
     }
-    function openSurvey(j) {
-      window.open(location.pathname + "?s=" + list[j].id, "_blank", "noopener");
+    function switchSurvey(form, uid = null, isVersion = false) {
+      if (trial && JSON.stringify(trial.s) === JSON.stringify(s))
+        trials.set(draftId || "sample", trial);
+      s = structuredClone(form);
+      draftId = uid;
+      version = isVersion;
+      paused = null;
+      a = [];
+      i = 0;
+      dirty = false;
+      trial = trials.get(uid || "sample") || null;
+      if (trial && JSON.stringify(trial.s) !== JSON.stringify(s)) trial = null;
+    }
+    function fresh() {
+      saveDraft();
+      switchSurvey(
+        { title: "", intro: "", qs: [blank()] },
+        crypto.randomUUID(),
+      );
+      editor();
+      $("main input").focus();
+    }
+    function renderCard(label, title, n, commands, extra = "") {
+      return (
+        '<article class="surveyCard"><div class="row"><span class="tag">' +
+        label +
+        "</span><small>" +
+        n +
+        "</small></div><h2>" +
+        esc(title || "סקר ללא כותרת") +
+        '</h2><div class="actions">' +
+        commands +
+        "</div>" +
+        extra +
+        "</article>"
+      );
+    }
+    let displayed = [];
+    function drawDrafts() {
+      displayed = Array.from(drafts.values()).sort(
+        (a, b) => b.updated - a.updated,
+      );
+      displayed.push({ s: demo, id: null });
+      $("#draftList").innerHTML = displayed
+        .map((item, j) => {
+          const t = trials.get(item.id || "sample");
+          return renderCard(
+            !item.id
+              ? "סקר לדוגמה"
+              : item.temporary
+                ? "בלשונית בלבד"
+                : item.version
+                  ? "טיוטת גרסה חדשה"
+                  : "טיוטה",
+            item.s.title,
+            item.s.qs.length + " שאלות",
+            B("דמו", "openDraft(" + j + ",0)", "go") +
+              B("עריכה", "openDraft(" + j + ",1)") +
+              B("שכפול", "openDraft(" + j + ",2)") +
+              (t && JSON.stringify(t.s) === JSON.stringify(item.s)
+                ? B("תוצאות ניסיון", "openDraft(" + j + ",3)")
+                : ""),
+            !valid(item.s)
+              ? "<small>יש להשלים את פרטי הסקר לפני הדמו.</small>"
+              : "",
+          );
+        })
+        .join("");
+    }
+    function openDraft(j, mode) {
+      const item = displayed[j];
+      if (mode === 0 && !valid(item.s)) {
+        editorDraft(item);
+        error("יש להשלים כותרת, שאלות ואפשרויות לפני הדמו.");
+        $("#err").scrollIntoView();
+        return;
+      }
+      if (mode === 2) return duplicate(item.s);
+      switchSurvey(item.s, item.id, item.version);
+      if (mode === 3) return previewResults();
+      if (mode === 1) return editor();
+      preview();
+    }
+    function editorDraft(item) {
+      switchSurvey(item.s, item.id, item.version);
+      editor();
+    }
+    function duplicate(form, asVersion = false) {
+      switchSurvey(
+        {
+          ...form,
+          title:
+            (form.title || "סקר") + (asVersion ? " · גרסה חדשה" : " · עותק"),
+        },
+        crypto.randomUUID(),
+        asVersion,
+      );
+      editor();
+      saveDraft(true);
+    }
+    async function openPublished(j, mode) {
+      const sid = list[j].id,
+        root = $("#catalog");
+      try {
+        const form = await api("survey/" + sid);
+        if (!root.isConnected) return;
+        if (mode !== 0) return duplicate(form, mode === 1);
+        switchSurvey(form, "demo-" + sid);
+        version = true;
+        home();
+      } catch {
+        error("לא ניתן לפתוח את הסקר. נסו שוב.");
+      }
+    }
+    function drawPublished() {
+      $("#published").innerHTML =
+        (hosted
+          ? '<div class="row"><small>איסוף פרטי · הקישור מחייב גישה לאתר</small>' +
+            B("קוד גיבוי", "showCode()") +
+            "</div>"
+          : "") +
+        (list.length
+          ? '<p class="meta">עריכת סקר פעיל יוצרת גרסה חדשה. הקישור והתוצאות של הסקר המקורי נשמרים בנפרד.</p>'
+          : '<p class="meta">עדיין אין סקרים פעילים. אפשר לפתוח איסוף מתחת לשאלות בעורך.</p>') +
+        list
+          .map((r, j) => {
+            const link =
+              location.origin +
+              location.pathname +
+              "?s=" +
+              encodeURIComponent(r.id);
+            return renderCard(
+              "פעיל",
+              r.title,
+              r.count + " מענים",
+              B("דמו", "openPublished(" + j + ",0)") +
+                B("עריכה", "openPublished(" + j + ",1)") +
+                B("שכפול", "openPublished(" + j + ",2)") +
+                B("צפייה בתוצאות", "results(" + j + ")", "go"),
+              '<details><summary>קישור למענה</summary><label>קישור פרטי<input dir="ltr" readonly onclick="this.select()" value="' +
+                esc(link) +
+                '"></label><a href="' +
+                esc(link) +
+                '" target="_blank" rel="noopener">פתיחת מענה בלשונית חדשה ↗</a></details>',
+            );
+          })
+          .join("");
+    }
+    async function connectSurveys() {
+      const box = $("#published");
+      if (!box) return;
+      box.innerHTML = '<p role="status">מתחברים לאיסוף הפרטי…</p>';
+      try {
+        if (!(await auth())) throw Error();
+        const rows = await api("list");
+        if (!box.isConnected) return;
+        retryLogin = false;
+        list = rows;
+        if (hosted)
+          try {
+            localStorage.setItem("benachat-owner", key);
+          } catch {}
+        drawPublished();
+      } catch {
+        retryLogin = true;
+        key = "";
+        box.innerHTML =
+          "<p>לא נפתחה גישה לתוצאות. הטיוטות והדמו זמינים גם בלי חיבור.</p>" +
+          B("כניסה לניהול האיסוף", "connectSurveys()");
+      }
+    }
+    async function manage() {
+      if (live) return;
+      saveDraft();
+      if (trial && JSON.stringify(trial.s) === JSON.stringify(s))
+        trials.set(draftId || "sample", trial);
+      view(
+        '<div id="catalog"><h1>הסקרים שלי</h1><p class="meta">בדמו אפשר לנסות את השאלות בלי להוסיף מענה לתוצאות המחקר.</p><div id="published"></div><h2>טיוטות ודמו</h2><small>הטיוטות נשמרות בדפדפן הזה. לגיבוי אפשר להוריד קובץ מהעורך.</small><section id="draftList"></section></div>',
+        B("＋ סקר חדש", "fresh()", "go") + B("חזרה לעורך", "editor()"),
+      );
+      const root = $("#catalog");
+      drawDrafts();
+      if (!local) {
+        if (hosted && !key && !retryLogin)
+          try {
+            key = retryLogin
+              ? ""
+              : localStorage.getItem("benachat-owner") || "";
+          } catch {}
+        if (key) connectSurveys();
+        else
+          $("#published").innerHTML =
+            '<div class="actions">' +
+            B("כניסה לניהול האיסוף", "connectSurveys()") +
+            "</div><small>התחברו כדי להציג סקרים פעילים ותוצאות פרטיות.</small>";
+      }
+      try {
+        const db = await draftStore();
+        const items = await new Promise((ok, no) => {
+          const r = db.transaction("drafts").objectStore("drafts").getAll();
+          r.onsuccess = () => ok(r.result);
+          r.onerror = no;
+        });
+        for (const item of items)
+          if (
+            !drafts.has(item.id) ||
+            drafts.get(item.id).updated < item.updated
+          )
+            drafts.set(item.id, item);
+        if (root.isConnected) drawDrafts();
+      } catch {
+        if (root.isConnected)
+          error("אחסון הדפדפן חסום. הטיוטות זמינות רק בלשונית זו.");
+      }
+    }
+    function confirmSetup() {
+      const d = document.createElement("dialog");
+      d.innerHTML =
+        '<form method="dialog"><h2>הגדרת ניהול פרטי</h2><p>הדפדפן הזה יקבל גישה לסקרים הפעילים ולתוצאות. שמרו את קוד הגיבוי שיוצג לשימוש במכשיר נוסף.</p><button class="go" value="yes">הפעלת ניהול פרטי</button> <button value="no">ביטול</button></form>';
+      document.body.append(d);
+      d.showModal();
+      return new Promise((resolve) => {
+        d.onclose = () => {
+          d.remove();
+          resolve(d.returnValue === "yes");
+        };
+      });
     }
     let data,
       tabIndex = 0,
@@ -1565,7 +1888,9 @@
           (activeSurvey >= 0 ? B("רענון תוצאות", "refreshData()") : "") +
           "</div>",
         activeSurvey < 0
-          ? B("חזרה לעורך", "editor()") + B("מענה נוסף", "home()")
+          ? B("חזרה לעורך", "editor()") +
+              B("מענה נוסף", "home()") +
+              B("הסקרים שלי", "manage()")
           : B("הסקרים שלי", "manage()"),
       );
       panelResults(tabIndex);
