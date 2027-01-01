@@ -25,10 +25,17 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    html {
+      scroll-padding-top: 96px;
+    }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #f6f7f2;
       max-width: 1040px;
       margin: auto;
-      padding: 25px;
+      padding: 14px 16px;
     }
     strong {
       font-size: 25px;
@@ -233,6 +240,27 @@
     .media [role="alert"] {
       color: #922b20;
     }
+    #tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 520px) {
+      header {
+        padding: 10px;
+        gap: 5px;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      #tools button {
+        font-size: 15px;
+        padding: 8px 10px;
+      }
+      html {
+        scroll-padding-top: 126px;
+      }
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -306,8 +334,52 @@
       if (!r.ok) throw Error();
       return r.json();
     }
-    function home() {
-      a = [];
+    // Keep the test run in this tab only. Object identity survives reordering.
+    let paused = null;
+    function editRun(step) {
+      if (live || busy) return;
+      if (step === "question") saveCurrent();
+      paused = {
+        survey: s,
+        step,
+        active: s.qs[i],
+        index: i,
+        entries: new Map(s.qs.map((q, n) => [q, { type: q.k, value: a[n] }])),
+      };
+      editor(step === "question" ? i : undefined);
+    }
+    function editButton(step) {
+      return live ? "" : B("עריכת הסקר", "editRun('" + step + "')");
+    }
+    function restore(q) {
+      const old = paused.entries.get(q);
+      if (!old) return undefined;
+      const x = old.value;
+      if (old.type !== q.k) {
+        if (x?.voice && [5, 6].includes(q.k)) return x;
+        if (
+          [0, 6].includes(q.k) &&
+          [0, 6].includes(old.type) &&
+          typeof x === "string"
+        )
+          return x;
+        return undefined;
+      }
+      if (q.k === 1 || q.k === 2) {
+        const options = q.o.split("\n");
+        return Array.isArray(x)
+          ? x.filter((v) => options.includes(v))
+          : options.includes(x)
+            ? x
+            : undefined;
+      }
+      return x;
+    }
+    function home(reset = true) {
+      if (reset) {
+        a = [];
+        paused = null;
+      }
       i = 0;
       view(
         art +
@@ -330,8 +402,7 @@
           "</nav>",
         live
           ? ""
-          : B("עריכת הסקר", "editor()") +
-              (!local ? " " + B("ניהול", "manage()") : ""),
+          : editButton("intro") + (!local ? " " + B("ניהול", "manage()") : ""),
       );
     }
     const kind = (q) =>
@@ -755,6 +826,7 @@
             "go",
           ) +
           "</nav>",
+        editButton("question"),
       );
     }
     function clearChoice() {
@@ -771,8 +843,7 @@
         return error("כדי להקליט במקום להקליד יש לנקות את הטקסט.");
       capture("audio", -1);
     }
-    function move(d) {
-      if (busy) return error("יש לסיים את ההקלטה תחילה.");
+    function saveCurrent() {
       let q = s.qs[i],
         sel = Array.from(
           document.querySelectorAll("input:checked"),
@@ -780,18 +851,30 @@
         );
       a[i] = a[i]?.voice
         ? a[i]
-        : $("textarea")?.value.trim() || (q.k === 2 ? sel : sel[0] || "");
-      if (d > 0 && q.req && !a[i]?.voice && !a[i]?.length)
+        : ($("textarea")?.value ?? (q.k === 2 ? sel : sel[0] || ""));
+    }
+    function answered(x) {
+      return x?.voice || (typeof x === "string" ? x.trim().length : x?.length);
+    }
+    function move(d) {
+      if (busy) return;
+      saveCurrent();
+      const q = s.qs[i];
+      if (live && typeof a[i] === "string") a[i] = a[i].trim();
+      if (d > 0 && q.req && !answered(a[i]))
         return error("נדרשת תשובה כדי להמשיך.");
       if (i + d < 0) return welcomeBack();
       question(i + d);
     }
     function welcomeBack() {
-      let old = a;
-      home();
-      a = old;
+      home(false);
     }
     function review() {
+      const missing = s.qs.findIndex((q, n) => q.req && !answered(a[n]));
+      if (missing >= 0) {
+        question(missing);
+        return error("נדרשת תשובה לשאלה זו לפני הסיום.");
+      }
       view(
         "<h1>רגע לפני הסיום</h1>" +
           s.qs
@@ -812,6 +895,7 @@
               "</label>"
             : "") +
           B(live ? "שליחת תשובות" : "סיום הדגמה", "send()", "go"),
+        editButton("review"),
       );
     }
     async function send() {
@@ -868,6 +952,12 @@
       }
     }
     function change(j, d) {
+      if (
+        d === 0 &&
+        answered(paused?.entries.get(s.qs[j])?.value) &&
+        !confirm("להסיר את השאלה ואת תשובת הניסיון שלה?")
+      )
+        return;
       if (d === 0) s.qs.splice(j, 1);
       else if (s.qs[j + d]) [s.qs[j + d], s.qs[j]] = [s.qs[j], s.qs[j + d]];
       editor(Math.max(0, j + d));
@@ -877,6 +967,7 @@
       editor(s.qs.length - 1);
     }
     function editor(f) {
+      if (paused?.survey !== s) paused = null;
       view(
         "<h1>עריכת סקר</h1><small>טיוטה בדפדפן · אפשר להוריד עותק לפני היציאה</small>" +
           field("כותרת", "title", s.title) +
@@ -933,7 +1024,9 @@
           B("תצוגה מקדימה", "preview()", "go") +
           (!local ? B("פרסום בשרת", "publish()") : "") +
           '</nav><label>טעינת טיוטה מקובץ<input type="file" accept=".json" onchange="loadFile(this)"></label>',
-        B("סקר חדש", "fresh()") + (!local ? B("ניהול", "manage()") : ""),
+        B("חזרה למענה", "preview()", "go") +
+          B("סקר חדש", "fresh()") +
+          (!local ? B("ניהול", "manage()") : ""),
       );
       if (f != null) $("#q" + f)?.scrollIntoView();
     }
@@ -953,7 +1046,7 @@
             (!q.url || kind(q) !== "image" || q.alt?.trim()) &&
             (![1, 2].includes(q.k) ||
               new Set(
-                q.o
+                (q.o || "")
                   .split("\n")
                   .map((x) => x.trim())
                   .filter(Boolean),
@@ -976,10 +1069,12 @@
       }
     }
     function preview() {
-      if (!valid(s))
+      if (!valid(s)) {
+        $("#err").scrollIntoView({ block: "center" });
         return error(
           "בדקו כותרת, שאלות, שתי אפשרויות שונות לפחות לשאלת בחירה ותיאור לתמונה.",
         );
+      }
       for (let q of s.qs)
         if ([1, 2].includes(q.k))
           q.o = [
@@ -990,7 +1085,35 @@
                 .filter(Boolean),
             ),
           ].join("\n");
-      home();
+      if (!paused || paused.survey !== s) {
+        home();
+        return true;
+      }
+      const run = paused;
+      const restored = s.qs.map(restore);
+      const lost = s.qs.some((q, n) => {
+        const old = run.entries.get(q)?.value;
+        return (
+          answered(old) &&
+          (!answered(restored[n]) ||
+            (Array.isArray(old) && restored[n].length < old.length))
+        );
+      });
+      if (
+        lost &&
+        !confirm(
+          "שינוי סוג השאלה או הסרת אפשרות ימחקו תשובות ניסיון שאינן מתאימות עוד. להמשיך?",
+        )
+      )
+        return false;
+      a = restored;
+      paused = null;
+      if (run.step === "intro") home(false);
+      else if (run.step === "review") question(s.qs.length);
+      else {
+        const current = s.qs.indexOf(run.active);
+        question(current >= 0 ? current : Math.min(run.index, s.qs.length - 1));
+      }
       return true;
     }
     function download(data) {
