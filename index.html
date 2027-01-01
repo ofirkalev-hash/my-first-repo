@@ -519,6 +519,116 @@
     #demoResults h1 {
       margin-bottom: 6px;
     }
+    #landing h1 {
+      margin: 12px 0 22px;
+    }
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .choice {
+      display: grid;
+      justify-items: start;
+      gap: 7px;
+      padding: 20px;
+      background: #fffaf9;
+      border-radius: 20px;
+      border: 1px solid #e3d9ef;
+      text-align: right;
+      font-size: 20px;
+      box-shadow: 0 6px 16px #49316c09;
+    }
+    .choice small {
+      font-weight: normal;
+    }
+    .choice .symbol {
+      width: 38px;
+      height: 38px;
+      padding: 8px;
+      background: #eee6fa;
+      color: #62418b;
+      border-radius: 13px;
+      margin-bottom: 4px;
+    }
+    .choice:hover {
+      background: #faf5ff;
+      border-color: #8767af;
+    }
+    @media (max-width: 570px) {
+      .shortcuts {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .choice {
+        padding: 11px 14px;
+        grid-template-columns: auto 1fr;
+        column-gap: 9px;
+        row-gap: 0;
+        font-size: 17px;
+        border-radius: 16px;
+      }
+      .choice .symbol {
+        grid-row: 1/3;
+        align-self: center;
+        margin: 0;
+      }
+    }
+    #landing h1 {
+      margin: 0 0 18px;
+    }
+    #landing .shortcuts {
+      margin-bottom: 28px;
+    }
+    #catalog .collectionTitle {
+      font-size: 23px;
+      margin: 0 0 12px;
+    }
+    #catalog .surveyCard {
+      overflow: hidden;
+      min-width: 0;
+    }
+    #catalog .surveyCard .cover {
+      width: calc(100% + 40px);
+      margin: -20px -20px 15px;
+      border-radius: 0;
+      flex-shrink: 0;
+    }
+    #catalog .surveyCard .actions {
+      gap: 5px;
+    }
+    #catalog .surveyCard .actions button {
+      padding: 8px 6px;
+      font-size: 14px;
+    }
+    #catalog .surveyCard h2 {
+      font-size: 20px;
+    }
+    #draftList,
+    #published {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #published .meta {
+      grid-column: 1/-1;
+    }
+    @media (max-width: 950px) {
+      #draftList,
+      #published {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 630px) {
+      #draftList,
+      #published {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      #catalog .surveyCard .cover {
+        width: calc(100% + 30px);
+        margin: -15px -15px 12px;
+      }
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -558,6 +668,51 @@
           { t: "מה היה מקל עליך לסיים שאלון?", k: 6 },
         ],
       };
+    const examples = [
+      { id: null, s: demo },
+      {
+        id: "example-study",
+        s: {
+          title: "איך נוח לך ללמוד?",
+          intro: "שאלון לדוגמה על הרגלי למידה ועל מה שעוזר להתרכז.",
+          qs: [
+            {
+              t: "באיזו שעה בדרך כלל נוח לך ללמוד?",
+              k: 1,
+              o: "בבוקר\nבצהריים\nבערב\nבלילה\nזה משתנה",
+            },
+            {
+              t: "אילו אמצעים עוזרים לך ללמוד?",
+              k: 2,
+              o: "סיכומים כתובים\nהקלטות של שיעורים\nלמידה בקבוצה\nתרגול עצמאי\nאחר",
+            },
+            { t: "עד כמה סביבת הלמידה הנוכחית שלך מאפשרת לך להתרכז?", k: 3 },
+            { t: "מה היית משנה בסביבת הלמידה שלך?", k: 6 },
+          ],
+        },
+      },
+      {
+        id: "example-shopping",
+        s: {
+          title: "מה משפיע על קנייה ברשת?",
+          intro: "שאלון לדוגמה על בחירת מוצרים ועל חוויית הקנייה באינטרנט.",
+          qs: [
+            {
+              t: "באיזו תדירות קנית באינטרנט בשלושת החודשים האחרונים?",
+              k: 1,
+              o: "לא קניתי בתקופה הזו\nפעם אחת\nפעמיים עד חמש פעמים\nשש פעמים או יותר",
+            },
+            {
+              t: "אילו שיקולים חשובים לך בבחירת מוצר?",
+              k: 2,
+              o: "מחיר\nאיכות\nביקורות של קונים\nזמן המשלוח\nמדיניות החזרה\nאחר",
+            },
+            { t: "ביקורות של קונים עוזרות לי להחליט אם לקנות מוצר.", k: 4 },
+            { t: "מה יכול לגרום לך לוותר על קנייה ברגע האחרון?", k: 6 },
+          ],
+        },
+      },
+    ];
     const hosted = false;
     let trial = null;
     let s = structuredClone(demo),
@@ -606,7 +761,7 @@
       activeSurvey = -1;
       if (paused?.survey === s && paused.step !== "intro")
         runs.set(draftId || "sample", paused);
-      manage();
+      manage(true);
     }
     const runs = new Map();
     function resumeFor(form, uid) {
@@ -1654,7 +1809,11 @@
     async function writeDraft(force = false) {
       clearTimeout(saving);
       if (live || (!dirty && !force)) return;
-      if (!draftId || draftId.startsWith("demo-")) {
+      if (
+        !draftId ||
+        draftId.startsWith("demo-") ||
+        draftId.startsWith("example-")
+      ) {
         draftId = crypto.randomUUID();
         trial = null;
       }
@@ -1704,8 +1863,25 @@
       $("main input").focus();
     }
     function renderCard(label, title, n, commands, extra = "") {
+      const palettes = [
+        ["#f4eafd", "#d8c6ef", "#b49bd7", "#9074b7"],
+        ["#fcecf3", "#f6ccda", "#da9bb6", "#ae7296"],
+        ["#e8eefc", "#c6d5f5", "#9faee0", "#7e83bc"],
+      ];
+      const p = palettes[examples.findIndex((e) => e.s.title === title)];
+      const cover = p
+        ? art
+            .replace("<svg ", '<svg class="cover" ')
+            .replace("#f4eafd", p[0])
+            .replace("#d8c6ef", p[1])
+            .replace("#b49bd7", p[2])
+            .replace("#9074b7", p[3])
+        : "";
+
       return (
-        '<article class="surveyCard"><div class="row"><span class="tag">' +
+        '<article class="surveyCard">' +
+        cover +
+        '<div class="row"><span class="tag">' +
         label +
         "</span><small>" +
         n +
@@ -1723,11 +1899,11 @@
       displayed = Array.from(drafts.values()).sort(
         (a, b) => b.updated - a.updated,
       );
-      displayed.push({ s: demo, id: null });
+      displayed.push(...examples);
       $("#draftList").innerHTML = displayed
         .map((item, j) => {
           return renderCard(
-            !item.id
+            examples.includes(item)
               ? "סקר לדוגמה"
               : item.temporary
                 ? "בלשונית בלבד"
@@ -1794,6 +1970,22 @@
       }
     }
     function drawPublished() {
+      if ($("#published").dataset.results) {
+        $("#access").innerHTML = "";
+        $("#published").innerHTML = list.length
+          ? list
+              .map((r, j) =>
+                renderCard(
+                  "פעיל",
+                  r.title,
+                  r.count === 1 ? "מענה אחד" : r.count + " מענים",
+                  B("צפייה בתוצאות", "results(" + j + ")", "go"),
+                ),
+              )
+              .join("")
+          : '<p class="meta">עדיין אין סקרים שנפתחו לאיסוף.</p>';
+        return;
+      }
       $("#access").innerHTML = hosted
         ? B("קוד גיבוי לניהול", "showCode()")
         : "";
@@ -1847,22 +2039,68 @@
       } catch {
         retryLogin = true;
         key = "";
+        if (!box.isConnected) return;
+        $("#access").innerHTML = "";
         box.innerHTML =
           "<p>לא נפתחה גישה לתוצאות. הטיוטות והדמו זמינים גם בלי חיבור.</p>" +
           B("כניסה לניהול האיסוף", "connectSurveys()");
       }
     }
-    async function manage() {
+    function research() {
+      if (live) return;
+      view(
+        '<div id="catalog"><h1>תוצאות המחקר</h1><p class="meta">בחרי סקר פעיל כדי לראות את המענים שנאספו בו. תשובות הדמו נשארות בנפרד.</p><section id="published" data-results="yes"></section><div id="access"></div></div>',
+        B("הסקרים שלי", "manage()"),
+      );
+      if (local) {
+        $("#published").innerHTML =
+          "<p>תוצאות המחקר זמינות בגרסה המחוברת לשרת.</p>";
+        return;
+      }
+      $("#access").innerHTML = B("כניסה לניהול האיסוף", "connectSurveys()");
+      if (key) connectSurveys();
+      else if (hosted)
+        api("configured")
+          .then((r) => {
+            const box = $("#published[data-results]");
+            if (box && !r.ready)
+              box.innerHTML =
+                '<p class="meta">עדיין אין סקרים פעילים. לפתיחת איסוף בחרי סקר ופתחי אותו לעריכה.</p>';
+          })
+          .catch(() => {});
+    }
+    async function manage(landing = false) {
       if (live) return;
       const current = screen;
       await saveDraft();
       if (current !== screen) return;
+      const action = (k, title, sub, fn) =>
+        '<button class="choice" onclick="' +
+        fn +
+        '">' +
+        icon(k) +
+        "<span>" +
+        title +
+        "</span><small>" +
+        sub +
+        "</small></button>";
+
+      const shortcuts =
+        '<div id="landing"><h1>דף הבית</h1><div class="shortcuts">' +
+        action("plus", "סקר חדש", "יצירת שאלון ריק", "fresh()") +
+        action("folder", "הסקרים שלי", "ניהול, עריכה ושכפול", "manage()") +
+        action("chart", "תוצאות המחקר", "מענים מסקרים פעילים", "research()") +
+        '</div><h2 class="collectionTitle">כל הסקרים</h2></div>';
       view(
-        '<div id="catalog"><div class="catalogHeading"><h1>הסקרים שלי</h1>' +
-          B(icon("plus") + "סקר חדש", "fresh()", "go") +
-          '</div><section id="published" aria-label="סקרים פעילים"></section><section id="draftList" aria-label="טיוטות וסקר לדוגמה"></section><div id="access"></div></div>',
+        '<div id="catalog">' +
+          (landing
+            ? shortcuts
+            : '<div class="catalogHeading"><h1>הסקרים שלי</h1>' +
+              B(icon("plus") + "סקר חדש", "fresh()", "go") +
+              "</div>") +
+          '<section id="published" aria-label="סקרים פעילים"></section><section id="draftList" aria-label="טיוטות וסקרים לדוגמה"></section><div id="access"></div></div>',
         "",
-        true,
+        landing,
       );
       const root = $("#catalog");
       drawDrafts();
@@ -2122,7 +2360,7 @@
           B("ייצוא תוצאות ותמלולים", "exportResults()") +
           (activeSurvey >= 0 ? B("רענון תוצאות", "refreshData()") : "") +
           "</div>",
-        "",
+        B("כל תוצאות המחקר", "research()"),
       );
       panelResults(tabIndex);
     }
