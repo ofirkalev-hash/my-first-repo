@@ -497,6 +497,50 @@
       border: 0;
       text-decoration: underline;
     }
+    button.codeHelp,
+    #access button.codeHelp {
+      display: inline-grid;
+      place-items: center;
+      vertical-align: middle;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      color: #583784;
+      text-decoration: none;
+    }
+    .codeHelp span {
+      display: grid;
+      place-items: center;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      width: 23px;
+      height: 23px;
+      font: bold 16px/1 sans-serif;
+      background: #f3eeff;
+    }
+    .codeHelp[aria-expanded="true"] span {
+      background: #583784;
+      color: white;
+    }
+    .codeNote:not([hidden]) {
+      display: block;
+      font-weight: 400;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f5f1fc;
+      color: #392956;
+      font-size: 16px;
+      text-align: start;
+      line-height: 1.6;
+      max-width: 55ch;
+      margin: 8px auto;
+    }
+    label.ownerLabel {
+      display: inline;
+    }
     #access:empty {
       display: none;
     }
@@ -2016,6 +2060,16 @@
       l.click();
       setTimeout(() => URL.revokeObjectURL(l.href), 2000);
     }
+    function codeHelp(id) {
+      const note = !hosted
+        ? "קוד הניהול מאפשר גישה לסקרים ולתוצאות. בגרסת השרת המקומי מי שהתקין את השרת קבע את הקוד בהגדרה ADMIN_SECRET. המשיבים לא צריכים קוד."
+        : id === "loginHelp"
+          ? "כבר הופעל ניהול פרטי באתר הזה. הזינו את קוד הגיבוי ששמרתם בהפעלה הראשונה. אין לכם עותק? בדפדפן שבו עדיין יש גישה לניהול, פתחו את ״הסקרים שלי״ ולחצו למטה על ״קוד גיבוי לניהול״. העתיקו את הקוד לכאן. המשיבים לא צריכים קוד."
+          : id === "backupHelp" || id === "savedHelp"
+            ? "זהו קוד הכניסה לניהול הסקרים ולצפייה בתוצאות. המערכת יצרה אותו בהפעלה הראשונה. שמרו אותו במנהל סיסמאות והזינו אותו בכניסה מדפדפן חדש. כל עוד יש לכם גישה לניהול, אפשר להציג אותו שוב בתחתית ״הסקרים שלי״. אין לצרף אותו להגשה או לשלוח למשיבים."
+            : "הקוד מאפשר לנהל סקרים ולצפות בתוצאות. המשיבים לא צריכים אותו. בפעם הראשונה בוחרים ״הפעלת ניהול פרטי״ והמערכת יוצרת ומציגה את הקוד אוטומטית. שמרו אותו במנהל סיסמאות ואל תשתפו אותו. אם הניהול כבר פעיל, אפשר למצוא את הקוד בתחתית ״הסקרים שלי״ בדפדפן המחובר, בלחיצה על ״קוד גיבוי לניהול״.";
+      return `<button type="button" class="codeHelp" aria-label="הסבר על קוד הניהול" aria-expanded="false" aria-controls="${id}" onclick="const note=document.getElementById(this.getAttribute('aria-controls'));note.hidden=!note.hidden;this.setAttribute('aria-expanded',String(!note.hidden))"><span aria-hidden="true">!</span></button><span id="${id}" class="codeNote" hidden>${note}</span>`;
+    }
     async function auth() {
       if (key) return true;
       if (hosted) {
@@ -2047,7 +2101,9 @@
       }
       const dialog = document.createElement("dialog");
       dialog.innerHTML =
-        '<form method="dialog"><label>קוד ניהול פרטי<input type="password" required autocomplete="current-password"></label><button value="ok">כניסה</button> <button formnovalidate value="cancel">ביטול</button></form>';
+        '<form method="dialog"><label class="ownerLabel" for="ownerCode">קוד ניהול פרטי</label>' +
+        codeHelp("loginHelp") +
+        '<input dir="ltr" id="ownerCode" type="password" required autocomplete="current-password"><button value="ok">כניסה</button> <button formnovalidate value="cancel">ביטול</button></form>';
       document.body.append(dialog);
       dialog.showModal();
       return new Promise((resolve) => {
@@ -2062,10 +2118,12 @@
     function showCode() {
       const box = document.createElement("dialog");
       box.innerHTML =
-        '<h2>קוד גיבוי פרטי</h2><p>שמרו במנהל סיסמאות. הקוד מאפשר גישה לכל ההקלטות והתוצאות גם מדפדפן אחר עם גישה לאתר. אין לשתף אותו.</p><input dir="ltr" aria-label="קוד גיבוי" readonly><button>סגירה</button>';
+        "<h2>קוד גיבוי פרטי" +
+        codeHelp("backupHelp") +
+        '</h2><p>שמרו במנהל סיסמאות. הקוד מאפשר גישה לכל ההקלטות והתוצאות גם מדפדפן אחר עם גישה לאתר. אין לשתף אותו.</p><input dir="ltr" aria-label="קוד גיבוי" readonly><button class="closeCode">סגירה</button>';
       box.querySelector("input").value = key;
       box.querySelector("input").onclick = (e) => e.target.select();
-      box.querySelector("button").onclick = () => box.close();
+      box.querySelector(".closeCode").onclick = () => box.close();
       box.onclose = () => box.remove();
       document.body.append(box);
       box.showModal();
@@ -2303,7 +2361,7 @@
         return;
       }
       $("#access").innerHTML = hosted
-        ? B("קוד גיבוי לניהול", "showCode()")
+        ? B("קוד גיבוי לניהול", "showCode()") + codeHelp("savedHelp")
         : "";
       $("#published").innerHTML = list
         .map((r, j) => {
@@ -2359,7 +2417,8 @@
         $("#access").innerHTML = "";
         box.innerHTML =
           "<p>לא נפתחה גישה לתוצאות. הטיוטות והדמו זמינים גם בלי חיבור.</p>" +
-          B("כניסה לניהול האיסוף", "connectSurveys()");
+          B("כניסה לניהול האיסוף", "connectSurveys()") +
+          codeHelp("accessHelp");
       }
     }
     function research() {
@@ -2373,7 +2432,8 @@
           "<p>תוצאות המחקר זמינות בגרסה המחוברת לשרת.</p>";
         return;
       }
-      $("#access").innerHTML = B("כניסה לניהול האיסוף", "connectSurveys()");
+      $("#access").innerHTML =
+        B("כניסה לניהול האיסוף", "connectSurveys()") + codeHelp("accessHelp");
       if (key) connectSurveys();
       else if (hosted)
         api("configured")
@@ -2429,10 +2489,9 @@
           } catch {}
         if (key) connectSurveys();
         else
-          $("#access").innerHTML = B(
-            "כניסה לניהול סקרים פעילים ותוצאות מחקר",
-            "connectSurveys()",
-          );
+          $("#access").innerHTML =
+            B("כניסה לניהול סקרים פעילים ותוצאות מחקר", "connectSurveys()") +
+            codeHelp("accessHelp");
       }
       try {
         const db = await draftStore();
@@ -2456,7 +2515,9 @@
     function confirmSetup() {
       const d = document.createElement("dialog");
       d.innerHTML =
-        '<form method="dialog"><h2>הגדרת ניהול פרטי</h2><p>הדפדפן הזה יקבל גישה לסקרים הפעילים ולתוצאות. שמרו את קוד הגיבוי שיוצג לשימוש במכשיר נוסף.</p><button class="go" value="yes">הפעלת ניהול פרטי</button> <button value="no">ביטול</button></form>';
+        '<form method="dialog"><h2>הגדרת ניהול פרטי' +
+        codeHelp("setupHelp") +
+        '</h2><p>הדפדפן הזה יקבל גישה לסקרים הפעילים ולתוצאות. שמרו את קוד הגיבוי שיוצג לשימוש במכשיר נוסף.</p><button class="go" value="yes">הפעלת ניהול פרטי</button> <button value="no">ביטול</button></form>';
       document.body.append(d);
       d.showModal();
       return new Promise((resolve) => {
