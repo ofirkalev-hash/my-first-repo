@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>בנחת · שאלוני מחקר</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f2;
+      color: #193937;
+      font:
+        18px/1.55 Arial,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      max-width: 1040px;
+      margin: auto;
+      padding: 25px;
+    }
+    strong {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    strong i {
+      display: inline-block;
+      background: #21756c;
+      width: 23px;
+      height: 23px;
+      border-radius: 50% 50% 0 50%;
+      margin-left: 9px;
+      box-shadow: 5px -4px #c6e7d8;
+    }
+    main {
+      margin: 5vh auto 30px;
+      width: min(640px, 94%);
+      background: white;
+      padding: clamp(21px, 5vw, 50px);
+      border-radius: 28px;
+      box-shadow: 0 12px 60px #173e3510;
+      border: 1px solid #dae5dd;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.23;
+      letter-spacing: -0.8px;
+      margin: 20px 0;
+    }
+    p {
+      white-space: pre-line;
+    }
+    small,
+    footer {
+      color: #496762;
+      font-size: 15px;
+    }
+    footer {
+      text-align: center;
+      margin: 18px;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #829b95;
+      border-radius: 13px;
+      background: white;
+      padding: 11px 15px;
+      min-height: 46px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    button:hover,
+    .opt:hover {
+      background: #eaf6ef;
+    }
+    button.go {
+      background: #11675e;
+      color: white;
+      border: 0;
+      padding-inline: 28px;
+    }
+    button.go:hover {
+      background: #074943;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    input:not([type="radio"], [type="checkbox"]),
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 6px 0 14px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 112px;
+    }
+    input {
+      accent-color: #11675e;
+    }
+    input:is([type="radio"], [type="checkbox"]) {
+      min-height: auto;
+      width: 19px;
+      height: 19px;
+      flex: none;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #8aa39d;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .opt:has(:checked) {
+      background: #e4f5ee;
+      border-color: #11675e;
+    }
+    nav {
+      margin-top: 30px;
+    }
+    progress {
+      width: 100%;
+      height: 9px;
+      accent-color: #11675e;
+    }
+    article {
+      border-top: 1px solid #dae5dd;
+      padding: 20px 0;
+    }
+    img,
+    video,
+    audio {
+      max-width: 100%;
+    }
+    audio {
+      width: 100%;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      border-radius: 18px;
+    }
+    *:focus-visible {
+      outline: 3px solid #a15112;
+      outline-offset: 3px;
+    }
+    main:focus {
+      outline: none;
+    }
+    #err {
+      color: #952d22;
+    }
+    main {
+      overflow-wrap: anywhere;
+    }
+    .tag {
+      background: #e4f5ee;
+      color: #205751;
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 15px;
+    }
+  </style>
+  <header>
+    <strong><i></i>בנחת</strong>
+    <div id="tools"></div>
+  </header>
+  <main tabindex="-1"></main>
+  <footer>בנחת · שאלוני מחקר</footer>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      esc = (v) =>
+        String(v ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll('"', "&quot;"),
+      B = (t, f, c = "") =>
+        '<button class="' + c + '" onclick="' + f + '">' + t + "</button>",
+      types = [
+        "תשובה כתובה",
+        "בחירה אחת",
+        "בחירה מרובה",
+        "דירוג 1–5",
+        "סולם ליקרט",
+        "הקלטה קולית",
+        "כתיבה או הקלטה",
+      ],
+      demo = {
+        title: "איך נוח לך לענות על סקר?",
+        intro:
+          "כמה שאלות קצרות על חוויית המענה שלך. אפשר לחזור ולשנות כל תשובה לפני הסיום.",
+        qs: [
+          {
+            t: "באיזה מכשיר הכי נוח לך לענות?",
+            k: 1,
+            o: "טלפון נייד\nמחשב\nטאבלט\nאין לי העדפה",
+          },
+          { t: "נוח לי לענות על שאלה אחת בכל מסך.", k: 4 },
+          { t: "מה היה מקל עליך לסיים שאלון?", k: 6 },
+        ],
+      };
+    let s = structuredClone(demo),
+      a = [],
+      i = 0,
+      editMode = false,
+      rec,
+      stream,
+      timer,
+      busy = false,
+      key = "",
+      id = new URLSearchParams(location.search).get("s"),
+      local =
+        location.protocol === "file:" ||
+        location.hostname.endsWith(".github.io"),
+      live = false;
+    const art =
+      '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#eef5ed"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#bcded1" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#75afa1" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#327b72" d="M0 89 Q135 64 306 125H0"/></svg>';
+    function view(h, tools = "") {
+      $("#tools").innerHTML = tools;
+      $("main").innerHTML = h + '<p role="alert" id="err"></p>';
+      $("main").focus();
+      scrollTo(0, 0);
+    }
+    function error(t) {
+      $("#err").textContent = t;
+    }
+    async function api(path, data) {
+      let r = await fetch("./api/" + path, {
+        method: data ? "POST" : "GET",
+        headers: {
+          "Content-Type": "application/json",
+          ...(key ? { Authorization: "Bearer " + key } : {}),
+        },
+        body: JSON.stringify(data),
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    }
+    function home() {
+      a = [];
+      i = 0;
+      view(
+        art +
+          "<h1>" +
+          esc(s.title) +
+          "</h1><p>" +
+          esc(s.intro) +
+          '</p><p class="tag">' +
+          s.qs.length +
+          " שאלות · ללא הרשמה</p><small>" +
+          (live
+            ? "התשובות יישמרו אצל החוקרת. " +
+              (s.ai
+                ? "טקסט והקלטות יועברו ל־OpenAI לתמלול ולניתוח אוטומטי. "
+                : "") +
+              "קול ותוכן חופשי עלולים לזהות אותך. לפני השליחה נבקש את הסכמתך."
+            : "הרצת ניסיון בלבד. התשובות לא יישלחו ולא יישמרו בשרת.") +
+          "</small><nav>" +
+          B("שנתחיל?  ←", "question(0)", "go") +
+          "</nav>",
+        live
+          ? ""
+          : B("עריכת הסקר", "editor()") +
+              (!local ? " " + B("ניהול", "manage()") : ""),
+      );
+    }
+    function media(q) {
+      if (!/^https:\/\//.test(q.url)) return "";
+      return q.video
+        ? '<video controls preload="none" src="' + esc(q.url) + '"></video>'
+        : '<img alt="' + esc(q.alt) + '" src="' + esc(q.url) + '">';
+    }
+    function stop() {
+      if (rec?.state === "recording") rec.stop();
+      clearTimeout(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+    }
+    async function record() {
+      if (busy) return;
+      busy = true;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        let chunks = [],
+          j = i;
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = (e) => chunks.push(e.data);
+        rec.onstop = () => {
+          stop();
+          let r = new FileReader();
+          r.onload = () => {
+            busy = false;
+            a[j] = { voice: r.result };
+            question(j);
+          };
+          r.readAsDataURL(
+            new Blob(chunks, { type: rec.mimeType.split(";")[0] }),
+          );
+        };
+        rec.start();
+        timer = setTimeout(stop, 60000);
+        $("#mic").innerHTML = B("עצירת הקלטה ■", "stop()") + " מקליט…";
+      } catch {
+        busy = false;
+        stop();
+        error("אין גישה למיקרופון. יש לבדוק הרשאה וחיבור מאובטח.");
+      }
+    }
+    function answer(x) {
+      return x?.voice
+        ? '<audio controls src="' + esc(x.voice) + '"></audio>'
+        : esc(Array.isArray(x) ? x.join(" · ") : x || "ללא תשובה");
+    }
+    function question(j) {
+      if (busy) return error("יש לסיים את ההקלטה תחילה.");
+      i = j;
+      if (j === s.qs.length) return review();
+      let q = s.qs[i],
+        x = a[i],
+        opts =
+          q.k === 3
+            ? ["1", "2", "3", "4", "5"]
+            : q.k === 4
+              ? [
+                  "כלל לא מסכימ/ה",
+                  "לא מסכימ/ה",
+                  "ללא עמדה לכאן או לכאן",
+                  "מסכימ/ה",
+                  "מסכימ/ה מאוד",
+                ]
+              : (q.o || "").split("\n");
+      let h =
+        '<div class="row"><small>שאלה ' +
+        (i + 1) +
+        " מתוך " +
+        s.qs.length +
+        "</small><small>" +
+        esc(q.section) +
+        '</small></div><progress aria-label="התקדמות" value="' +
+        (i + 1) +
+        '" max="' +
+        s.qs.length +
+        '"></progress><h1>' +
+        esc(q.t) +
+        "</h1>" +
+        media(q) +
+        "<small>" +
+        types[q.k] +
+        (q.req ? " · חובה" : " · רשות") +
+        "</small>";
+      if (q.k > 0 && q.k < 5)
+        h +=
+          (q.k === 3 ? "<p>1 – הנמוך ביותר · 5 – הגבוה ביותר</p>" : "") +
+          opts
+            .map(
+              (o) =>
+                '<label class="opt"><input name="choice" type="' +
+                (q.k === 2 ? "checkbox" : "radio") +
+                '" value="' +
+                esc(o) +
+                '" ' +
+                ([x].flat().includes(o) ? "checked" : "") +
+                ">" +
+                esc(o) +
+                "</label>",
+            )
+            .join("") +
+          (!q.req ? B("ניקוי בחירה", "clearChoice()") : "");
+      if (x?.voice) h += answer(x) + B("מחיקת הקלטה", "resetVoice()");
+      else {
+        if (q.k === 0 || q.k === 6)
+          h +=
+            '<textarea aria-label="תשובה" maxlength="5000" placeholder="כאן אפשר לכתוב במילים שלך…">' +
+            esc(x) +
+            "</textarea>";
+        if (q.k >= 5)
+          h +=
+            '<div id="mic">' +
+            B("הקלטת תשובה · עד דקה", "startVoice()") +
+            "</div><small>הקול עשוי לזהות אותך. אפשר להאזין ולמחוק לפני השליחה.</small>";
+      }
+      view(
+        h +
+          "<nav>" +
+          B("→ חזרה", "move(-1)") +
+          B(
+            i === s.qs.length - 1 ? "בדיקת התשובות" : "המשך ←",
+            "move(1)",
+            "go",
+          ) +
+          "</nav>",
+      );
+    }
+    function clearChoice() {
+      document.querySelectorAll("input").forEach((e) => (e.checked = false));
+    }
+    function resetVoice() {
+      if (!busy) {
+        a[i] = null;
+        question(i);
+      }
+    }
+    function startVoice() {
+      if ($("textarea")?.value.trim())
+        return error("כדי להקליט במקום להקליד יש לנקות את הטקסט.");
+      if ($("textarea")) $("textarea").disabled = true;
+      record().then(() => {
+        if (!busy && $("textarea")) $("textarea").disabled = false;
+      });
+    }
+    function move(d) {
+      if (busy) return error("יש לסיים את ההקלטה תחילה.");
+      let q = s.qs[i],
+        sel = Array.from(
+          document.querySelectorAll("input:checked"),
+          (e) => e.value,
+        );
+      a[i] = a[i]?.voice
+        ? a[i]
+        : $("textarea")?.value.trim() || (q.k === 2 ? sel : sel[0] || "");
+      if (d > 0 && q.req && !a[i]?.voice && !a[i]?.length)
+        return error("נדרשת תשובה כדי להמשיך.");
+      if (i + d < 0) return welcomeBack();
+      question(i + d);
+    }
+    function welcomeBack() {
+      let old = a;
+      home();
+      a = old;
+    }
+    function review() {
+      view(
+        "<h1>רגע לפני הסיום</h1>" +
+          s.qs
+            .map(
+              (q, j) =>
+                "<article><b>" +
+                esc(q.t) +
+                "</b><p>" +
+                answer(a[j]) +
+                "</p>" +
+                B("עריכה", "question(" + j + ")") +
+                "</article>",
+            )
+            .join("") +
+          (live
+            ? '<label><input type="checkbox" id="consent"> אני מסכימ/ה לשמירת התשובות אצל החוקרת' +
+              (s.ai ? " ולהעברתן ל־OpenAI לתמלול ולניתוח" : "") +
+              "</label>"
+            : "") +
+          B(live ? "שליחת תשובות" : "סיום הדגמה", "send()", "go"),
+      );
+    }
+    async function send() {
+      if (live && !$("#consent").checked)
+        return error("נדרשת הסכמה לפני השליחה.");
+      if (busy) return;
+      busy = true;
+      document.querySelectorAll("button").forEach((e) => (e.disabled = true));
+      try {
+        if (live) await api("answer/" + id, { a, consent: true });
+        a = [];
+        view(
+          art +
+            "<h1>תודה על הזמן שלך.</h1>" +
+            (live
+              ? "התשובות התקבלו."
+              : "ההדגמה הסתיימה ללא שמירה.<nav>" +
+                B("חזרה לעורך", "editor()") +
+                B("התחלה מחדש", "home()") +
+                "</nav>"),
+        );
+      } catch {
+        document
+          .querySelectorAll("button")
+          .forEach((e) => (e.disabled = false));
+        error("לא התקבל אישור שליחה. בדקו חיבור וגודל הקלטות.");
+      } finally {
+        busy = false;
+      }
+    }
+    function field(label, k, x, j = "", area = false) {
+      let tag = area ? "textarea" : "input";
+      return (
+        "<label>" +
+        label +
+        "<" +
+        tag +
+        ' oninput="s' +
+        (j === "" ? "" : ".qs[" + j + "]") +
+        "." +
+        k +
+        '=this.value" ' +
+        (area ? ">" + esc(x) + "</textarea>" : 'value="' + esc(x) + '">') +
+        "</label>"
+      );
+    }
+    function blank() {
+      return { t: "", k: 0, o: "" };
+    }
+    function fresh() {
+      if (confirm("לפתוח טיוטה חדשה במקום הטיוטה הנוכחית?")) {
+        s = { title: "", intro: "", qs: [blank()] };
+        editor();
+      }
+    }
+    function change(j, d) {
+      if (d === 0) s.qs.splice(j, 1);
+      else if (s.qs[j + d]) [s.qs[j + d], s.qs[j]] = [s.qs[j], s.qs[j + d]];
+      editor(Math.max(0, j + d));
+    }
+    function add() {
+      s.qs.push(blank());
+      editor(s.qs.length - 1);
+    }
+    function editor(f) {
+      view(
+        "<h1>עריכת סקר</h1><small>טיוטה בדפדפן · אפשר להוריד עותק לפני היציאה</small>" +
+          field("כותרת", "title", s.title) +
+          field("פתיח ומטרת המחקר", "intro", s.intro, "", true) +
+          s.qs
+            .map(
+              (q, j) =>
+                '<article id="q' +
+                j +
+                '"><div class="row"><b>שאלה ' +
+                (j + 1) +
+                "</b><div>" +
+                (j ? B("העלאה", "change(" + j + ",-1)") : "") +
+                (j + 1 < s.qs.length ? B("הורדה", "change(" + j + ",1)") : "") +
+                (s.qs.length > 1 ? B("הסרה", "change(" + j + ",0)") : "") +
+                "</div></div>" +
+                field("נושא / פרק", "section", q.section, j) +
+                field("נוסח השאלה", "t", q.t, j) +
+                '<label>אופן המענה<select onchange="s.qs[' +
+                j +
+                "].k=+this.value;editor(" +
+                j +
+                ')">' +
+                types
+                  .map(
+                    (t, k) =>
+                      '<option value="' +
+                      k +
+                      '" ' +
+                      (q.k === k ? "selected" : "") +
+                      ">" +
+                      t +
+                      "</option>",
+                  )
+                  .join("") +
+                "</select></label>" +
+                ([1, 2].includes(q.k)
+                  ? field("אפשרויות, אחת בכל שורה", "o", q.o, j, true)
+                  : "") +
+                '<label><input type="checkbox" onchange="s.qs[' +
+                j +
+                '].req=this.checked" ' +
+                (q.req ? "checked" : "") +
+                "> שאלה חובה</label><details><summary>תמונה או סרטון</summary>" +
+                field("קישור HTTPS ישיר לקובץ", "url", q.url, j) +
+                field("תיאור התמונה", "alt", q.alt, j) +
+                '<label><input type="checkbox" onchange="s.qs[' +
+                j +
+                '].video=this.checked" ' +
+                (q.video ? "checked" : "") +
+                "> סרטון במקום תמונה</label><small>הצגת מדיה חיצונית יוצרת חיבור לאתר המארח.</small></details></article>",
+            )
+            .join("") +
+          B("＋ הוספת שאלה", "add()") +
+          '<label><input type="checkbox" onchange="s.ai=this.checked" ' +
+          (s.ai ? "checked" : "") +
+          "> תמלול וניתוח באמצעות OpenAI לאחר שליחה בהסכמה (דורש שרת מוגדר)</label><nav>" +
+          B("הורדת טיוטה", "download(s)") +
+          B("תצוגה מקדימה", "preview()", "go") +
+          (!local ? B("פרסום בשרת", "publish()") : "") +
+          '</nav><label>טעינת טיוטה מקובץ<input type="file" accept=".json" onchange="loadFile(this)"></label>',
+        B("סקר חדש", "fresh()") + (!local ? B("ניהול", "manage()") : ""),
+      );
+      if (f != null) $("#q" + f)?.scrollIntoView();
+    }
+    function valid(v) {
+      return (
+        typeof v.title === "string" &&
+        v.title.trim() &&
+        Array.isArray(v.qs) &&
+        v.qs.length &&
+        v.qs.every(
+          (q) =>
+            Number.isInteger(q.k) &&
+            types[q.k] &&
+            typeof q.t === "string" &&
+            q.t.trim() &&
+            (!q.url || (/^https:\/\//.test(q.url) && (q.video || q.alt))) &&
+            (![1, 2].includes(q.k) ||
+              new Set(
+                q.o
+                  .split("\n")
+                  .map((x) => x.trim())
+                  .filter(Boolean),
+              ).size >= 2),
+        )
+      );
+    }
+    async function loadFile(el) {
+      try {
+        let v = JSON.parse(await el.files[0].text());
+        if (
+          !Array.isArray(v.qs) ||
+          !v.qs.every((q) => Number.isInteger(q.k) && types[q.k])
+        )
+          throw Error();
+        s = v;
+        editor();
+      } catch {
+        error("לא ניתן לקרוא את הטיוטה.");
+      }
+    }
+    function preview() {
+      if (!valid(s))
+        return error(
+          "בדקו כותרת, שאלות, שתי אפשרויות שונות לפחות לשאלת בחירה ותיאור לתמונה.",
+        );
+      for (let q of s.qs)
+        if ([1, 2].includes(q.k))
+          q.o = [
+            ...new Set(
+              q.o
+                .split("\n")
+                .map((x) => x.trim())
+                .filter(Boolean),
+            ),
+          ].join("\n");
+      home();
+      return true;
+    }
+    function download(data) {
+      let l = document.createElement("a");
+      l.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      l.download = "survey.json";
+      l.click();
+      setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+    }
+    async function auth() {
+      if (key) return true;
+      const dialog = document.createElement("dialog");
+      dialog.innerHTML =
+        '<form method="dialog"><label>קוד ניהול פרטי<input type="password" required autocomplete="current-password"></label><button value="ok">כניסה</button> <button formnovalidate value="cancel">ביטול</button></form>';
+      document.body.append(dialog);
+      dialog.showModal();
+      return new Promise((resolve) => {
+        dialog.onclose = () => {
+          if (dialog.returnValue === "ok")
+            key = dialog.querySelector("input").value;
+          dialog.remove();
+          resolve(!!key);
+        };
+      });
+    }
+    async function publish() {
+      if (!preview() || !(await auth())) return;
+      try {
+        await api("publish", s);
+        manage();
+      } catch {
+        key = "";
+        error("הפרסום נכשל. בדקי הרשאה והגדרות שרת או מפתח AI.");
+      }
+    }
+    let list = [];
+    async function manage() {
+      if (!(await auth())) return;
+      try {
+        list = await api("list");
+        view(
+          "<h1>הסקרים שלי</h1>" +
+            list
+              .map(
+                (r, j) =>
+                  "<article><b>" +
+                  esc(r.title) +
+                  "</b> · " +
+                  r.count +
+                  ' תשובות<label>קישור למענה<input readonly onclick="this.select()" value="' +
+                  esc(location.origin + location.pathname + "?s=" + r.id) +
+                  '"></label>' +
+                  B("צפייה בתוצאות", "results(" + j + ")") +
+                  "</article>",
+              )
+              .join(""),
+          B("חזרה לעורך", "editor()"),
+        );
+      } catch {
+        key = "";
+        error("אין גישה לניהול. בדקי את קוד הניהול.");
+      }
+    }
+    let data;
+    async function results(j) {
+      data = await api("data/" + list[j].id);
+      view(
+        "<h1>" +
+          esc(data.s.title) +
+          "</h1>" +
+          B("ייצוא JSON כולל הקלטות", "download(data)") +
+          data.s.qs
+            .map((q, n) => {
+              let values = data.rows.map((r) => r.a[n]);
+              return (
+                "<article><b>" +
+                esc(q.t) +
+                "</b>" +
+                (q.k > 0 && q.k < 5
+                  ? Array.from(
+                      new Set(values.flat().filter(Boolean)),
+                      (x) =>
+                        "<p>" +
+                        esc(x) +
+                        " · " +
+                        values.flat().filter((v) => v === x).length +
+                        "</p>",
+                    ).join("")
+                  : values
+                      .map(
+                        (v, m) =>
+                          "<p>" +
+                          (m + 1) +
+                          " · " +
+                          answer(v) +
+                          " " +
+                          esc(data.rows[m].text?.[n]) +
+                          "</p>",
+                      )
+                      .join("")) +
+                "</article>"
+              );
+            })
+            .join("") +
+          data.rows
+            .map(
+              (r, m) =>
+                "<p>" +
+                esc(r.note ? "מענה " + (m + 1) + " · " + r.note : "") +
+                "</p>",
+            )
+            .join(""),
+        B("לניהול", "manage()"),
+      );
+    }
+    if (id) {
+      live = true;
+      api("survey/" + id)
+        .then((v) => {
+          s = v;
+          home();
+        })
+        .catch(() => view("הסקר אינו זמין."));
+    } else home();
+  </script>
+</html>
