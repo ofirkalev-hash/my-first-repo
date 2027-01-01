@@ -185,6 +185,54 @@
       padding: 5px 13px;
       font-size: 15px;
     }
+
+    .media {
+      padding: 18px;
+      background: #f3f7f4;
+      border-radius: 16px;
+      min-width: 0;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .actions button {
+      flex: 1 1 120px;
+      padding: 10px;
+    }
+    .player > *:not([hidden]),
+    dialog video:not([hidden]) {
+      display: block;
+      width: 100%;
+      max-height: 45vh;
+      object-fit: contain;
+      margin: 12px auto;
+      border-radius: 12px;
+    }
+    dialog {
+      width: min(460px, 94%);
+      border: 0;
+      border-radius: 22px;
+      padding: 22px;
+      color: inherit;
+      overflow-wrap: anywhere;
+    }
+    dialog::backdrop {
+      background: #102b29aa;
+    }
+    dialog h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+    dialog #cancel {
+      margin-top: 12px;
+      width: 100%;
+    }
+    .media [role="alert"] {
+      color: #922b20;
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -227,16 +275,13 @@
     let s = structuredClone(demo),
       a = [],
       i = 0,
-      editMode = false,
-      rec,
-      stream,
-      timer,
       busy = false,
       key = "",
       id = new URLSearchParams(location.search).get("s"),
       local =
         location.protocol === "file:" ||
-        location.hostname.endsWith(".github.io"),
+        location.hostname.endsWith(".github.io") ||
+        location.hostname.endsWith(".chatgpt.site"),
       live = false;
     const art =
       '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#eef5ed"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#bcded1" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#75afa1" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#327b72" d="M0 89 Q135 64 306 125H0"/></svg>';
@@ -289,46 +334,343 @@
               (!local ? " " + B("ניהול", "manage()") : ""),
       );
     }
+    const kind = (q) =>
+      q.kind === "audio"
+        ? "audio"
+        : q.kind === "video" || q.video
+          ? "video"
+          : "image";
+    const labels = { audio: "שמע", image: "תמונה", video: "סרטון" };
+    function allowed(q) {
+      if (!q.url) return true;
+      if (typeof q.url !== "string") return false;
+      if (/^https:\/\//i.test(q.url)) return true;
+      const prefix = q.url.slice(0, 65).split(",")[0];
+      return (
+        prefix.startsWith("data:" + kind(q) + "/") &&
+        /^data:(image\/(png|jpeg|webp|gif)|video\/(webm|mp4|quicktime|ogg)|audio\/(webm|mp4|ogg|mpeg|wav|x-wav|x-m4a|aac));base64$/i.test(
+          prefix,
+        )
+      );
+    }
     function media(q) {
-      if (!/^https:\/\//.test(q.url)) return "";
-      return q.video
-        ? '<video controls preload="none" src="' + esc(q.url) + '"></video>'
-        : '<img alt="' + esc(q.alt) + '" src="' + esc(q.url) + '">';
+      if (!q.url || !allowed(q)) return "";
+      const t = kind(q),
+        src = ' src="' + esc(q.url) + '"';
+      const fail =
+        ' onerror="this.hidden=true;this.nextElementSibling.hidden=false"';
+      return (
+        '<div class="player">' +
+        (t === "image"
+          ? '<img alt="' + esc(q.alt) + '"' + fail + src + ">"
+          : "<" +
+            t +
+            ' controls playsinline preload="metadata"' +
+            fail +
+            src +
+            "></" +
+            t +
+            ">") +
+        "<small hidden>לא ניתן לפתוח את המדיה. בדקו את הפורמט או השתמשו בקישור ישיר לקובץ.</small></div>"
+      );
     }
-    function stop() {
-      if (rec?.state === "recording") rec.stop();
-      clearTimeout(timer);
-      stream?.getTracks().forEach((t) => t.stop());
+    function panel(q, j) {
+      const t = kind(q),
+        link = q.url?.startsWith?.("data:") ? "" : q.url;
+      return `<section id="media${j}" class="media"><b>מדיה לשאלה</b>
+ <div class="actions">${B("צילום תמונה", "capture('image'," + j + ")")}${B("צילום סרטון", "capture('video'," + j + ")")}${B("סרטון ללא קול", "capture('video'," + j + ",true)")}${B("הקלטת קול", "capture('audio'," + j + ")")}</div>
+ <div class="actions">${B("העלאת קובץ", "pick(" + j + ")")}${B("הוספת קישור", "linkBox(" + j + ")")}</div>
+ <small>פריט אחד בכל שאלה · עד 8 מ״ב למדיה בכל הסקר. הוספה חדשה מחליפה את הפריט הקיים.</small>
+ <div id="link${j}" hidden><label>סוג המדיה<select>${Object.keys(labels)
+   .map(
+     (k) =>
+       '<option value="' +
+       k +
+       '" ' +
+       (k === t ? "selected" : "") +
+       ">" +
+       labels[k] +
+       "</option>",
+   )
+   .join("")}</select></label>
+ <label>קישור ישיר לקובץ<input type="url" dir="ltr" placeholder="https://…" value="${esc(link)}"></label>${B("צירוף קישור", "attachLink(" + j + ")")}<br><small>מדיה חיצונית יוצרת חיבור לאתר המארח.</small></div>
+ <div role="alert"></div>
+ ${q.url ? "<p>מצורף · " + labels[t] + "</p>" + media(q) + (t === "image" ? field("תיאור התמונה לנגישות", "alt", q.alt, j) : "") + B("הסרת מדיה", "attach(" + j + ",null)") : ""}</section>`;
     }
-    async function record() {
+    function linkBox(j) {
+      let box = $("#link" + j);
+      box.hidden = !box.hidden;
+      if (!box.hidden) box.querySelector("select").focus();
+    }
+    function attachLink(j) {
+      const box = $("#link" + j),
+        url = box.querySelector("input").value.trim();
+      try {
+        if (new URL(url).protocol !== "https:") throw Error();
+      } catch {
+        return ($("#media" + j + " [role=alert]").textContent =
+          "נדרש קישור HTTPS ישיר לקובץ.");
+      }
+      attach(j, { kind: box.querySelector("select").value, url });
+    }
+    function attach(j, item) {
+      const q = s.qs[j];
+      delete q.video;
+      delete q.alt;
+      delete q.url;
+      delete q.kind;
+      if (item) Object.assign(q, item);
+      $("#media" + j).outerHTML = panel(q, j);
+      $("#media" + j).scrollIntoView({ block: "nearest" });
+    }
+    function pick(j) {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*,video/*,audio/*";
+      const q = s.qs[j];
+      input.onchange = async () => {
+        let f = input.files[0];
+        if (!f) return;
+        try {
+          const item = await encoded(f, j);
+          if (s.qs[j] === q) attach(j, item);
+        } catch (e) {
+          if (s.qs[j] === q)
+            $("#media" + j + " [role=alert]").textContent = e.message;
+        }
+      };
+      input.click();
+    }
+    async function encoded(file, j) {
+      if (!file?.size) throw Error("לא התקבלה מדיה. נסו שוב.");
+      let size = file.size;
+      if (j >= 0)
+        s.qs.forEach((q, n) => {
+          if (j !== n && q.url?.startsWith?.("data:"))
+            size += q.url.length * 0.75;
+        });
+      if (size > 8000000)
+        throw Error("המדיה גדולה מדי. נסו קובץ קצר יותר או קישור ישיר.");
+      const mime = file.type.split(";")[0].toLowerCase(),
+        kind = mime.split("/")[0];
+      const url = await new Promise((ok, no) => {
+        const reader = new FileReader();
+        reader.onload = () => ok(reader.result);
+        reader.onerror = () => no(Error("הקריאה נכשלה"));
+        reader.readAsDataURL(file.slice(0, file.size, mime));
+      });
+      if (!allowed({ kind, url }) || !labels[kind])
+        throw Error("פורמט לא נתמך. נסו JPG, MP4 או MP3.");
+      return { kind, url };
+    }
+    let cancelCapture;
+    window.addEventListener("pagehide", () => cancelCapture?.());
+    function capture(mode, j, muted = false) {
       if (busy) return;
       busy = true;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        let chunks = [],
-          j = i;
-        rec = new MediaRecorder(stream);
-        rec.ondataavailable = (e) => chunks.push(e.data);
-        rec.onstop = () => {
-          stop();
-          let r = new FileReader();
-          r.onload = () => {
-            busy = false;
-            a[j] = { voice: r.result };
-            question(j);
-          };
-          r.readAsDataURL(
-            new Blob(chunks, { type: rec.mimeType.split(";")[0] }),
-          );
-        };
-        rec.start();
-        timer = setTimeout(stop, 60000);
-        $("#mic").innerHTML = B("עצירת הקלטה ■", "stop()") + " מקליט…";
-      } catch {
-        busy = false;
-        stop();
-        error("אין גישה למיקרופון. יש לבדוק הרשאה וחיבור מאובטח.");
+      const camera = mode !== "audio",
+        sound = mode === "audio" || (mode === "video" && !muted);
+      const d = document.createElement("dialog");
+      d.setAttribute("aria-labelledby", "capTitle");
+      d.innerHTML = `<h2 id="capTitle">${camera ? (mode === "image" ? "צילום תמונה" : muted ? "סרטון ללא קול" : "צילום סרטון עם קול") : "הקלטת קול"}</h2>
+ <video hidden muted autoplay playsinline></video><p role="status">יש לאפשר גישה ${camera ? (sound ? "למצלמה ולמיקרופון" : "למצלמה") : "למיקרופון"} בדפדפן.</p>
+ <div class="actions" id="controls"></div><div id="fallback"></div><button id="cancel">ביטול</button>`;
+      document.body.append(d);
+      d.showModal();
+      const find = (x) => d.querySelector(x),
+        v = find("video"),
+        status = find("p"),
+        actions = find("#controls");
+      let active = true,
+        stream,
+        rec,
+        interval,
+        timeout,
+        finishing = false;
+      function release() {
+        clearTimeout(timeout);
+        clearInterval(interval);
+        if (rec?.state === "recording") rec.stop();
+        stream?.getTracks().forEach((t) => t.stop());
+        v.srcObject = null;
+        v.hidden = true;
       }
+      function close() {
+        active = false;
+        release();
+        d.close();
+        d.remove();
+        busy = false;
+        cancelCapture = null;
+      }
+      cancelCapture = close;
+      d.oncancel = (e) => {
+        e.preventDefault();
+        close();
+      };
+      find("#cancel").onclick = close;
+      function button(title, fn, parent = actions) {
+        const b = document.createElement("button");
+        b.textContent = title;
+        b.className = "go";
+        b.onclick = fn;
+        parent.append(b);
+        return b;
+      }
+      function fail(e) {
+        if (!active) return;
+        finishing = true;
+        release();
+        actions.replaceChildren();
+        status.textContent =
+          {
+            NotAllowedError:
+              "הגישה נחסמה. בהגדרות האתר בדפדפן יש לאפשר " +
+              (camera ? (sound ? "מצלמה ומיקרופון" : "מצלמה") : "מיקרופון") +
+              " ולבדוק גם את הרשאות הדפדפן במכשיר.",
+            NotFoundError:
+              "לא נמצא התקן מתאים. בדקו שהמצלמה או המיקרופון מחוברים.",
+            NotReadableError:
+              "ההתקן תפוס או לא זמין. סגרו יישומים אחרים ונסו שוב.",
+            SecurityError:
+              "הגישה מוגבלת בעמוד הזה. יש לפתוח את הקישור ישירות בדפדפן דרך HTTPS.",
+            NotSupportedError: "הדפדפן אינו תומך בהקלטה ישירה. נסו דפדפן אחר.",
+          }[e.name] ||
+          e.message ||
+          "לא ניתן להקליט במכשיר זה.";
+        const box = find("#fallback");
+        box.replaceChildren();
+        const info = document.createElement("p");
+        info.textContent =
+          "אם הדף פתוח בתוך אפליקציה, פתחו את הקישור ישירות ב־Chrome או Safari. לפני רענון העורך שמרו טיוטה.";
+        box.append(info);
+        button("ניסיון חוזר", () => {
+          close();
+          capture(mode, j, muted);
+        });
+        if (mode === "video" && !muted)
+          button("צילום ללא קול", () => {
+            close();
+            capture(mode, j, true);
+          });
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = mode + "/*";
+        input.setAttribute("capture", "environment");
+        input.onchange = () => {
+          if (input.files[0]) finish(input.files[0]);
+        };
+        button("צילום או בחירה מהמכשיר", () => input.click(), box);
+      }
+      async function finish(blob) {
+        if (!active) return;
+        finishing = true;
+        release();
+        actions.replaceChildren();
+        status.textContent = "מכינים את הקובץ…";
+        try {
+          let item = await encoded(blob, j);
+          if (!active) return;
+          if (item.kind !== mode) throw Error("יש לבחור קובץ מהסוג המתאים.");
+          if (
+            j < 0 &&
+            !/^data:audio\/(webm|ogg|mp4|mpeg|wav|x-wav|x-m4a|aac);/.test(
+              item.url,
+            )
+          )
+            throw Error("בחרו קובץ שמע נתמך.");
+          close();
+          if (j < 0) {
+            a[i] = { voice: item.url };
+            question(i);
+          } else attach(j, item);
+        } catch (e) {
+          fail(e);
+        }
+      }
+      function start() {
+        try {
+          let chunks = [];
+          rec = new MediaRecorder(stream, {
+            audioBitsPerSecond: 64000,
+            ...(mode === "video" ? { videoBitsPerSecond: 850000 } : {}),
+          });
+          rec.ondataavailable = (e) => {
+            if (e.data.size) chunks.push(e.data);
+          };
+          rec.onerror = () => fail(Error("ההקלטה נכשלה. נסו שוב."));
+          rec.onstop = () => {
+            if (active && !finishing)
+              finish(
+                new Blob(chunks, {
+                  type: (chunks[0]?.type || rec.mimeType).split(";")[0],
+                }),
+              );
+          };
+          rec.start(500);
+          actions.replaceChildren();
+          const limit = mode === "video" ? 45 : 60,
+            begin = Date.now();
+          const tick = () =>
+            (status.textContent =
+              "מקליטים · " +
+              Math.floor((Date.now() - begin) / 1000) +
+              " מתוך " +
+              limit +
+              " שניות");
+          tick();
+          interval = setInterval(tick, 500);
+          timeout = setTimeout(release, limit * 1000);
+          button("עצירת הקלטה ■", release).focus();
+        } catch (e) {
+          fail(e);
+        }
+      }
+      async function openDevice() {
+        try {
+          const policy = document.permissionsPolicy || document.featurePolicy;
+          if (
+            !window.isSecureContext ||
+            !navigator.mediaDevices?.getUserMedia ||
+            (camera && policy?.allowsFeature?.("camera") === false) ||
+            (sound && policy?.allowsFeature?.("microphone") === false)
+          )
+            throw new DOMException("", "SecurityError");
+          if (mode !== "image" && !window.MediaRecorder)
+            throw new DOMException("", "NotSupportedError");
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: camera
+              ? { width: { ideal: 1280 }, height: { ideal: 720 } }
+              : false,
+            audio: sound,
+          });
+          if (!active) {
+            release();
+            return;
+          }
+          if (!camera) return start();
+          v.hidden = false;
+          v.srcObject = stream;
+          await v.play();
+          if (!active) return;
+          status.textContent =
+            mode === "image"
+              ? "התמונה תצולם בלחיצה."
+              : "תצוגה מקדימה · עד 45 שניות";
+          if (mode === "video") button("התחלת צילום", start);
+          else
+            button("צילום עכשיו", () => {
+              let c = document.createElement("canvas");
+              c.width = v.videoWidth;
+              c.height = v.videoHeight;
+              c.getContext("2d").drawImage(v, 0, 0);
+              c.toBlob(finish, "image/jpeg", 0.88);
+            });
+        } catch (e) {
+          fail(e);
+        }
+      }
+      openDevice();
     }
     function answer(x) {
       return x?.voice
@@ -427,10 +769,7 @@
     function startVoice() {
       if ($("textarea")?.value.trim())
         return error("כדי להקליט במקום להקליד יש לנקות את הטקסט.");
-      if ($("textarea")) $("textarea").disabled = true;
-      record().then(() => {
-        if (!busy && $("textarea")) $("textarea").disabled = false;
-      });
+      capture("audio", -1);
     }
     function move(d) {
       if (busy) return error("יש לסיים את ההקלטה תחילה.");
@@ -581,14 +920,9 @@
                 j +
                 '].req=this.checked" ' +
                 (q.req ? "checked" : "") +
-                "> שאלה חובה</label><details><summary>תמונה או סרטון</summary>" +
-                field("קישור HTTPS ישיר לקובץ", "url", q.url, j) +
-                field("תיאור התמונה", "alt", q.alt, j) +
-                '<label><input type="checkbox" onchange="s.qs[' +
-                j +
-                '].video=this.checked" ' +
-                (q.video ? "checked" : "") +
-                "> סרטון במקום תמונה</label><small>הצגת מדיה חיצונית יוצרת חיבור לאתר המארח.</small></details></article>",
+                "> שאלה חובה</label>" +
+                panel(q, j) +
+                "</article>",
             )
             .join("") +
           B("＋ הוספת שאלה", "add()") +
@@ -615,7 +949,8 @@
             types[q.k] &&
             typeof q.t === "string" &&
             q.t.trim() &&
-            (!q.url || (/^https:\/\//.test(q.url) && (q.video || q.alt))) &&
+            allowed(q) &&
+            (!q.url || kind(q) !== "image" || q.alt?.trim()) &&
             (![1, 2].includes(q.k) ||
               new Set(
                 q.o

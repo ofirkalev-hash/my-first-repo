@@ -37,14 +37,15 @@ async function processRow(uid, s, row) {
     for (const [i, v] of row.a.entries())
       if (v.voice) {
         const [, ext, base] = v.voice.match(
-          /^data:audio\/(webm|mp4|ogg);base64,(.+)$/,
+          /^data:audio\/(webm|mp4|ogg|mpeg|wav|x-wav|x-m4a|aac);base64,(.+)$/,
         );
         const form = new FormData();
         form.set("model", process.env.TRANSCRIBE_MODEL || "gpt-transcribe");
         form.set(
           "file",
           new Blob([Buffer.from(base, "base64")], { type: "audio/" + ext }),
-          "audio." + ext,
+          "audio." +
+            ({ mpeg: "mp3", "x-wav": "wav", "x-m4a": "m4a" }[ext] || ext),
         );
         row.text[i] = (await ai("audio/transcriptions", form)).text;
       }
@@ -75,7 +76,9 @@ function check(q, v) {
     return (
       [5, 6].includes(q.k) &&
       typeof v.voice === "string" &&
-      /^data:audio\/(webm|mp4|ogg);base64,[A-Za-z0-9+/]+=*$/.test(v.voice)
+      /^data:audio\/(webm|mp4|ogg|mpeg|wav|x-wav|x-m4a|aac);base64,[A-Za-z0-9+/]+=*$/.test(
+        v.voice,
+      )
     );
   if (q.k === 2)
     return (
@@ -100,6 +103,7 @@ function check(q, v) {
 }
 http
   .createServer(async (req, res) => {
+    res.setHeader("Permissions-Policy", "camera=(self), microphone=(self)");
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Frame-Options", "DENY");
