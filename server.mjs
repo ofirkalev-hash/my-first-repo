@@ -117,7 +117,7 @@ http
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         return res.end(html);
       }
-      const [, prefix, action, id] = path.split("/");
+      const [, prefix, action, id, rid, n] = path.split("/");
       if (prefix !== "api") return reply(404);
       if (
         !["survey", "answer"].includes(action) &&
@@ -160,13 +160,22 @@ http
       );
       if (!s) return reply(404);
       if (action === "survey") return reply(200, s);
+      if(action==="transcript"&&typeof body?.text==="string"&&body.text.length<=20000&&/^\d+$/.test(n)){
+        const saved=db.prepare("SELECT body FROM answers WHERE id=? AND survey=?").get(rid,id)
+        const value=saved&&JSON.parse(saved.body)
+        if(!value?.a[n]?.voice)return reply(404)
+        if(value.note==="בעיבוד")return reply(409)
+        ;(value.text??=[])[n]=body.text
+        db.prepare("UPDATE answers SET body=? WHERE id=? AND survey=?").run(JSON.stringify(value),rid,id)
+        return reply(200,{ok:true})
+      }
       if (action === "data")
         return reply(200, {
           s,
           rows: db
-            .prepare("SELECT body FROM answers WHERE survey=? ORDER BY rowid")
+            .prepare("SELECT id,body FROM answers WHERE survey=? ORDER BY rowid")
             .all(id)
-            .map((r) => JSON.parse(r.body)),
+            .map((r) => ({...JSON.parse(r.body),uid:r.id})),
         });
       if (
         action !== "answer" ||

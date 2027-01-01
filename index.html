@@ -10,8 +10,8 @@
     }
     body {
       margin: 0;
-      background: #f6f7f2;
-      color: #193937;
+      background: #f4eefb;
+      color: #342846;
       font:
         18px/1.55 Arial,
         sans-serif;
@@ -32,7 +32,7 @@
       position: sticky;
       top: 0;
       z-index: 5;
-      background: #f6f7f2;
+      background: #f4eefb;
       max-width: 1040px;
       margin: auto;
       padding: 14px 16px;
@@ -43,12 +43,12 @@
     }
     strong i {
       display: inline-block;
-      background: #21756c;
+      background: #8461aa;
       width: 23px;
       height: 23px;
       border-radius: 50% 50% 0 50%;
       margin-left: 9px;
-      box-shadow: 5px -4px #c6e7d8;
+      box-shadow: 5px -4px #e2cffa;
     }
     main {
       margin: 5vh auto 30px;
@@ -56,8 +56,8 @@
       background: white;
       padding: clamp(21px, 5vw, 50px);
       border-radius: 28px;
-      box-shadow: 0 12px 60px #173e3510;
-      border: 1px solid #dae5dd;
+      box-shadow: 0 12px 60px #42296815;
+      border: 1px solid #e6dcf2;
     }
     h1 {
       font-size: clamp(26px, 4vw, 36px);
@@ -70,7 +70,7 @@
     }
     small,
     footer {
-      color: #496762;
+      color: #635574;
       font-size: 15px;
     }
     footer {
@@ -83,7 +83,7 @@
     textarea {
       font: inherit;
       color: inherit;
-      border: 1px solid #829b95;
+      border: 1px solid #9486a5;
       border-radius: 13px;
       background: white;
       padding: 11px 15px;
@@ -96,16 +96,16 @@
     }
     button:hover,
     .opt:hover {
-      background: #eaf6ef;
+      background: #f4edfd;
     }
     button.go {
-      background: #11675e;
+      background: #664393;
       color: white;
       border: 0;
       padding-inline: 28px;
     }
     button.go:hover {
-      background: #074943;
+      background: #49316c;
     }
     button:disabled {
       opacity: 0.55;
@@ -122,7 +122,7 @@
       min-height: 112px;
     }
     input {
-      accent-color: #11675e;
+      accent-color: #664393;
     }
     input:is([type="radio"], [type="checkbox"]) {
       min-height: auto;
@@ -138,14 +138,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      border: 1px solid #8aa39d;
+      border: 1px solid #9486a5;
       border-radius: 14px;
       padding: 12px;
       cursor: pointer;
     }
     .opt:has(:checked) {
-      background: #e4f5ee;
-      border-color: #11675e;
+      background: #eee4fc;
+      border-color: #664393;
     }
     nav {
       margin-top: 30px;
@@ -153,10 +153,10 @@
     progress {
       width: 100%;
       height: 9px;
-      accent-color: #11675e;
+      accent-color: #664393;
     }
     article {
-      border-top: 1px solid #dae5dd;
+      border-top: 1px solid #e6dcf2;
       padding: 20px 0;
     }
     img,
@@ -186,8 +186,8 @@
       overflow-wrap: anywhere;
     }
     .tag {
-      background: #e4f5ee;
-      color: #205751;
+      background: #eee4fc;
+      color: #513878;
       border-radius: 20px;
       padding: 5px 13px;
       font-size: 15px;
@@ -195,7 +195,7 @@
 
     .media {
       padding: 18px;
-      background: #f3f7f4;
+      background: #f8f2fc;
       border-radius: 16px;
       min-width: 0;
     }
@@ -227,7 +227,7 @@
       overflow-wrap: anywhere;
     }
     dialog::backdrop {
-      background: #102b29aa;
+      background: #261634aa;
     }
     dialog h2 {
       margin: 0;
@@ -259,6 +259,104 @@
       }
       html {
         scroll-padding-top: 126px;
+      }
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 94% 10%, #ffeaf1, transparent 54%),
+        linear-gradient(145deg, #efe6fb, #f6eff9 56%, #e8e2fb) fixed;
+    }
+    header {
+      background: transparent;
+    }
+    header:has(button) {
+      background: #f7effbea;
+      backdrop-filter: blur(12px);
+      border-radius: 0 0 20px 20px;
+    }
+    main {
+      background: #fffbf7;
+    }
+    input,
+    textarea,
+    select,
+    button {
+      background: #fffcfb;
+    }
+    #switch {
+      display: flex;
+      border-radius: 17px;
+      padding: 5px;
+      background: #eee6f7;
+      gap: 3px;
+      margin: 20px 0;
+    }
+    #switch button {
+      flex: 1;
+      padding: 9px 2px;
+      border: 0;
+      background: transparent;
+      color: #513878;
+      font-size: clamp(14px, 3vw, 16px);
+    }
+    #switch [aria-pressed="true"] {
+      color: white;
+      background: #664393;
+      box-shadow: 0 3px 7px #6240802b;
+    }
+    .entry {
+      padding: 10px 0;
+      border-bottom: 1px dashed #e0d5e8;
+    }
+    .jump {
+      color: #664393;
+      min-height: 38px;
+      padding: 3px 0;
+      background: none;
+      border: none;
+    }
+    .entry p,
+    h3 {
+      margin: 4px 0 10px;
+    }
+    .meta {
+      font-size: 16px;
+      color: #625275;
+    }
+    .track {
+      margin: 7px 0 17px;
+      background: #ece4f5;
+      height: 12px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .track div {
+      background: linear-gradient(90deg, #b395d9, #75529f);
+      border-radius: 20px;
+      height: 100%;
+    }
+    .bar strong {
+      letter-spacing: 0;
+      font-size: 15px;
+      color: #583784;
+    }
+    .bar {
+      font-size: 16px;
+    }
+    .audioBox {
+      background: #f6f0fa;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 480px) {
+      #switch {
+        margin-inline: -12px;
+      }
+      header:has(button) {
+        padding: 9px;
       }
     }
   </style>
@@ -300,6 +398,8 @@
           { t: "מה היה מקל עליך לסיים שאלון?", k: 6 },
         ],
       };
+    const hosted = false;
+    let trial = null;
     let s = structuredClone(demo),
       a = [],
       i = 0,
@@ -309,10 +409,10 @@
       local =
         location.protocol === "file:" ||
         location.hostname.endsWith(".github.io") ||
-        location.hostname.endsWith(".chatgpt.site"),
+        (!hosted && location.hostname.endsWith(".chatgpt.site")),
       live = false;
     const art =
-      '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#eef5ed"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#bcded1" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#75afa1" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#327b72" d="M0 89 Q135 64 306 125H0"/></svg>';
+      '<svg viewBox="0 0 520 125" aria-hidden="true"><rect width="520" height="125" fill="#f4eafd"/><circle cx="355" cy="56" r="31" fill="#f7cc91"/><path fill="#d8c6ef" d="M0 60 Q95 10 230 84T520 46V125H0"/><path fill="#b49bd7" d="M0 88 Q130 156 345 85T520 94V125H0"/><path fill="#9074b7" d="M0 89 Q135 64 306 125H0"/></svg>';
     function view(h, tools = "") {
       $("#tools").innerHTML = tools;
       $("main").innerHTML = h + '<p role="alert" id="err"></p>';
@@ -327,7 +427,11 @@
         method: data ? "POST" : "GET",
         headers: {
           "Content-Type": "application/json",
-          ...(key ? { Authorization: "Bearer " + key } : {}),
+          ...(key
+            ? hosted
+              ? { "X-Survey-Key": key }
+              : { Authorization: "Bearer " + key }
+            : {}),
         },
         body: JSON.stringify(data),
       });
@@ -391,18 +495,20 @@
           s.qs.length +
           " שאלות · ללא הרשמה</p><small>" +
           (live
-            ? "התשובות יישמרו אצל החוקרת. " +
+            ? "התשובות יישמרו אצל החוקרת. הקלטות יוכלו לעבור תמלול אצל החוקרת. " +
               (s.ai
                 ? "טקסט והקלטות יועברו ל־OpenAI לתמלול ולניתוח אוטומטי. "
                 : "") +
               "קול ותוכן חופשי עלולים לזהות אותך. לפני השליחה נבקש את הסכמתך."
-            : "הרצת ניסיון בלבד. התשובות לא יישלחו ולא יישמרו בשרת.") +
+            : "הרצת ניסיון בלבד. התשובות זמינות לתרגול בלשונית עד רענון. אין להזין מידע אישי.") +
           "</small><nav>" +
           B("שנתחיל?  ←", "question(0)", "go") +
           "</nav>",
         live
           ? ""
-          : editButton("intro") + (!local ? " " + B("ניהול", "manage()") : ""),
+          : editButton("intro") +
+              (!local ? " " + B("הסקרים שלי", "manage()") : "") +
+              (trial ? B("תוצאות ניסיון", "previewResults()") : ""),
       );
     }
     const kind = (q) =>
@@ -906,13 +1012,19 @@
       document.querySelectorAll("button").forEach((e) => (e.disabled = true));
       try {
         if (live) await api("answer/" + id, { a, consent: true });
+        else {
+          if (!trial || JSON.stringify(trial.s) !== JSON.stringify(s))
+            trial = { s: structuredClone(s), rows: [] };
+          trial.rows.push({ a: structuredClone(a), text: [] });
+        }
         a = [];
         view(
           art +
             "<h1>תודה על הזמן שלך.</h1>" +
             (live
               ? "התשובות התקבלו."
-              : "ההדגמה הסתיימה ללא שמירה.<nav>" +
+              : "המענה נשאר בלשונית הזאת בלבד עד לרענון או לסיום הדגמה של שאלון שונה.<nav>" +
+                B("צפייה בתוצאות הניסיון", "previewResults()", "go") +
                 B("חזרה לעורך", "editor()") +
                 B("התחלה מחדש", "home()") +
                 "</nav>"),
@@ -1017,12 +1129,16 @@
             )
             .join("") +
           B("＋ הוספת שאלה", "add()") +
-          '<label><input type="checkbox" onchange="s.ai=this.checked" ' +
-          (s.ai ? "checked" : "") +
-          "> תמלול וניתוח באמצעות OpenAI לאחר שליחה בהסכמה (דורש שרת מוגדר)</label><nav>" +
+          (hosted || local
+            ? '<p class="meta">תמלול הקלטות זמין לחוקרת במסך התוצאות.</p><nav>'
+            : '<label><input type="checkbox" onchange="s.ai=this.checked" ' +
+              (s.ai ? "checked" : "") +
+              "> תמלול וניתוח באמצעות OpenAI לאחר שליחה בהסכמה (דורש שרת מוגדר)</label><nav>") +
           B("הורדת טיוטה", "download(s)") +
           B("תצוגה מקדימה", "preview()", "go") +
-          (!local ? B("פרסום בשרת", "publish()") : "") +
+          (!local
+            ? B(hosted ? "פתיחת איסוף פרטי" : "פרסום בשרת", "publish()")
+            : "") +
           '</nav><label>טעינת טיוטה מקובץ<input type="file" accept=".json" onchange="loadFile(this)"></label>',
         B("חזרה למענה", "preview()", "go") +
           B("סקר חדש", "fresh()") +
@@ -1127,6 +1243,36 @@
     }
     async function auth() {
       if (key) return true;
+      if (hosted) {
+        try {
+          const state = await api("configured");
+          if (!state.ready) {
+            if (
+              !confirm(
+                "להגדיר את הדפדפן הזה לניהול הסקרים באתר הפרטי? קוד גיבוי יוצג לשמירה פרטית.",
+              )
+            )
+              return false;
+            key = Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
+              x.toString(16).padStart(2, "0"),
+            ).join("");
+            await api("setup", {});
+            try {
+              localStorage.setItem("benachat-owner", key);
+            } catch {}
+            showCode();
+            return true;
+          }
+          try {
+            key = localStorage.getItem("benachat-owner") || "";
+          } catch {}
+          if (key) return true;
+        } catch {
+          key = "";
+          error("לא ניתן להתחבר לאחסון הסקרים. נסו שוב מאוחר יותר.");
+          return false;
+        }
+      }
       const dialog = document.createElement("dialog");
       dialog.innerHTML =
         '<form method="dialog"><label>קוד ניהול פרטי<input type="password" required autocomplete="current-password"></label><button value="ok">כניסה</button> <button formnovalidate value="cancel">ביטול</button></form>';
@@ -1141,10 +1287,21 @@
         };
       });
     }
+    function showCode() {
+      const box = document.createElement("dialog");
+      box.innerHTML =
+        '<h2>קוד גיבוי פרטי</h2><p>שמרו במנהל סיסמאות. הקוד מאפשר גישה לכל ההקלטות והתוצאות גם מדפדפן אחר עם גישה לאתר. אין לשתף אותו.</p><input dir="ltr" aria-label="קוד גיבוי" readonly><button>סגירה</button>';
+      box.querySelector("input").value = key;
+      box.querySelector("input").onclick = (e) => e.target.select();
+      box.querySelector("button").onclick = () => box.close();
+      box.onclose = () => box.remove();
+      document.body.append(box);
+      box.showModal();
+    }
     async function publish() {
       if (!preview() || !(await auth())) return;
       try {
-        await api("publish", s);
+        await api("publish", hosted ? { ...s, ai: false } : s);
         manage();
       } catch {
         key = "";
@@ -1158,6 +1315,13 @@
         list = await api("list");
         view(
           "<h1>הסקרים שלי</h1>" +
+            (hosted
+              ? '<p class="meta">האתר פרטי. קישור המענה פועל רק למי שיש גישה לאתר. למענה ניסיוני ללא שמירה חזרו לעורך.</p>' +
+                B("קוד גיבוי", "showCode()")
+              : "") +
+            (!list.length
+              ? "<p>אין עדיין סקרים לאיסוף. פתחו את העורך ובחרו באפשרות האיסוף בתחתית העמוד.</p>"
+              : "") +
             list
               .map(
                 (r, j) =>
@@ -1165,10 +1329,11 @@
                   esc(r.title) +
                   "</b> · " +
                   r.count +
-                  ' תשובות<label>קישור למענה<input readonly onclick="this.select()" value="' +
+                  ' מענים<label>קישור למענה<input readonly onclick="this.select()" value="' +
                   esc(location.origin + location.pathname + "?s=" + r.id) +
                   '"></label>' +
-                  B("צפייה בתוצאות", "results(" + j + ")") +
+                  B("צפייה בתוצאות", "results(" + j + ")", "go") +
+                  B("פתיחת מענה", "openSurvey(" + j + ")") +
                   "</article>",
               )
               .join(""),
@@ -1176,60 +1341,381 @@
         );
       } catch {
         key = "";
+        if (hosted)
+          try {
+            localStorage.removeItem("benachat-owner");
+          } catch {}
         error("אין גישה לניהול. בדקי את קוד הניהול.");
       }
     }
-    let data;
-    async function results(j) {
-      data = await api("data/" + list[j].id);
-      view(
-        "<h1>" +
-          esc(data.s.title) +
-          "</h1>" +
-          B("ייצוא JSON כולל הקלטות", "download(data)") +
-          data.s.qs
-            .map((q, n) => {
-              let values = data.rows.map((r) => r.a[n]);
-              return (
+    function openSurvey(j) {
+      window.open(location.pathname + "?s=" + list[j].id, "_blank", "noopener");
+    }
+    let data,
+      tabIndex = 0,
+      person = 0,
+      activeSurvey = -1;
+    const tabs = ["לפי תשובות", "לפי משיבים", "סטטיסטיקה"];
+    function pct(n, total) {
+      return total
+        ? ((100 * n) / total).toFixed(1).replace(/\.0$/, "") + "%"
+        : "—";
+    }
+    function chart(q, n) {
+      const values = data.rows.map((r) => r.a[n]).filter(answered),
+        total = values.length;
+      const opts =
+        q.k === 3
+          ? ["1", "2", "3", "4", "5"]
+          : q.k === 4
+            ? [
+                "כלל לא מסכימ/ה",
+                "לא מסכימ/ה",
+                "ללא עמדה לכאן או לכאן",
+                "מסכימ/ה",
+                "מסכימ/ה מאוד",
+              ]
+            : [1, 2].includes(q.k)
+              ? q.o.split("\n")
+              : [];
+      let counts = opts.map((o) => [
+        o,
+        values.filter((v) => (Array.isArray(v) ? v.includes(o) : v === o))
+          .length,
+      ]);
+      if (!opts.length) {
+        const voice = values.filter((x) => x.voice).length;
+        counts = [
+          ["תשובה כתובה", total - voice],
+          ["הקלטה קולית", voice],
+        ];
+        const freq = new Map();
+        for (const r of data.rows) {
+          const t = (r.a[n]?.voice ? r.text?.[n] : r.a[n])?.trim();
+          if (t) freq.set(t, (freq.get(t) || 0) + 1);
+        }
+        var raw =
+          "<details><summary>התפלגות לפי נוסח מדויק</summary><small>טקסט ותמלולים שמורים בלבד. הקלטות ללא תמלול אינן מסווגות.</small>" +
+          [...freq]
+            .sort((a, b) => b[1] - a[1])
+            .map(([x, c]) => bar(x, c, total))
+            .join("") +
+          "</details>";
+      }
+      return (
+        '<p class="meta">ענו ' +
+        total +
+        " מתוך " +
+        data.rows.length +
+        " (" +
+        pct(total, data.rows.length) +
+        ") · דילגו " +
+        (data.rows.length - total) +
+        "</p>" +
+        (q.k === 2
+          ? "<small>אפשר לבחור כמה תשובות, ולכן הסכום עשוי לעלות על 100%.</small>"
+          : "") +
+        counts.map(([x, c]) => bar(x, c, total)).join("") +
+        (raw || "")
+      );
+    }
+    function bar(label, count, total) {
+      return (
+        '<div class="bar"><div class="row"><span>' +
+        esc(label) +
+        "</span><strong><bdi>" +
+        pct(count, total) +
+        "</bdi> · " +
+        count +
+        " מתוך " +
+        total +
+        '</strong></div><div class="track"><div style="width:' +
+        (total ? (100 * count) / total : 0) +
+        '%"></div></div></div>'
+      );
+    }
+    function cell(m, n) {
+      const r = data.rows[m],
+        v = r.a[n];
+      if (!v?.voice)
+        return (
+          "<p>" +
+          (answered(v) ? answer(v) : "<small>ללא תשובה</small>") +
+          "</p>"
+        );
+      return (
+        '<div class="audioBox" id="voice' +
+        m +
+        "x" +
+        n +
+        '">' +
+        (typeof v.voice === "string"
+          ? answer(v)
+          : B("האזנה להקלטה", "listen(" + m + "," + n + ",this)")) +
+        '<label>תמלול בעברית<textarea maxlength="20000" oninput="draftText(' +
+        m +
+        "," +
+        n +
+        ',this.value)">' +
+        esc(r.drafts?.[n] ?? r.text?.[n]) +
+        '</textarea></label><div class="actions">' +
+        B("תמלול אוטומטי", "transcribe(" + m + "," + n + ")") +
+        B("שמירת תמלול", "saveText(" + m + "," + n + ")", "go") +
+        '</div><small role="status">' +
+        (r.drafts?.[n] != null
+          ? "טיוטה שטרם נשמרה"
+          : r.text?.[n]
+            ? "תמלול שמור"
+            : "אפשר להקליד או לתמלל אוטומטית ולבדוק מול ההקלטה.") +
+        "</small></div>"
+      );
+    }
+    function panelResults(t) {
+      tabIndex = t;
+      const rows = data.rows,
+        questions = data.s.qs;
+      let h = "";
+      if (!rows.length)
+        h =
+          "<p>עדיין אין מענים. לאחר השליחה הראשונה אפשר לרענן את התוצאות.</p>";
+      else if (t === 1) {
+        const r = rows[person];
+        h =
+          '<label>בחירת משיב<select onchange="person=+this.value;panelResults(1)">' +
+          rows
+            .map(
+              (_, j) =>
+                '<option value="' +
+                j +
+                '" ' +
+                (person === j ? "selected" : "") +
+                ">משיב " +
+                (j + 1) +
+                "</option>",
+            )
+            .join("") +
+          "</select></label><small>כל מספר מייצג שליחה אחת. אותו אדם יכול לענות יותר מפעם אחת.</small>" +
+          questions
+            .map(
+              (q, n) =>
                 "<article><b>" +
+                (n + 1) +
+                ". " +
                 esc(q.t) +
                 "</b>" +
-                (q.k > 0 && q.k < 5
-                  ? Array.from(
-                      new Set(values.flat().filter(Boolean)),
-                      (x) =>
-                        "<p>" +
-                        esc(x) +
-                        " · " +
-                        values.flat().filter((v) => v === x).length +
-                        "</p>",
-                    ).join("")
-                  : values
+                cell(person, n) +
+                "</article>",
+            )
+            .join("") +
+          (r.note ? "<p>" + esc(r.note) + "</p>" : "");
+      } else {
+        h =
+          (t === 2
+            ? '<p class="meta">האחוזים מחושבים מתוך מי שענו על כל שאלה.</p>'
+            : "") +
+          questions
+            .map(
+              (q, n) =>
+                "<article><small>שאלה " +
+                (n + 1) +
+                " · " +
+                types[q.k] +
+                "</small><h3>" +
+                esc(q.t) +
+                "</h3>" +
+                (t === 2
+                  ? chart(q, n)
+                  : rows
                       .map(
-                        (v, m) =>
-                          "<p>" +
+                        (r, m) =>
+                          '<div class="entry"><button class="jump" onclick="person=' +
+                          m +
+                          ";panelResults(1);document.querySelector('#switch').scrollIntoView()\">משיב " +
                           (m + 1) +
-                          " · " +
-                          answer(v) +
-                          " " +
-                          esc(data.rows[m].text?.[n]) +
-                          "</p>",
+                          " ←</button>" +
+                          cell(m, n) +
+                          "</div>",
                       )
                       .join("")) +
-                "</article>"
-              );
-            })
-            .join("") +
-          data.rows
-            .map(
-              (r, m) =>
-                "<p>" +
-                esc(r.note ? "מענה " + (m + 1) + " · " + r.note : "") +
-                "</p>",
+                "</article>",
             )
-            .join(""),
-        B("לניהול", "manage()"),
+            .join("");
+      }
+      document
+        .querySelectorAll("#switch button")
+        .forEach((b, i) => b.setAttribute("aria-pressed", String(i === t)));
+      $("#out").innerHTML = h;
+    }
+    function dashboard() {
+      view(
+        '<span class="tag">' +
+          (activeSurvey < 0
+            ? "תוצאות ניסיון · בזיכרון הלשונית בלבד"
+            : "תוצאות הסקר") +
+          "</span><h1>" +
+          esc(data.s.title) +
+          "</h1><p>" +
+          data.rows.length +
+          " מענים · " +
+          data.s.qs.length +
+          ' שאלות</p><div id="switch" role="group" aria-label="תצוגת תוצאות">' +
+          tabs.map((t, j) => B(t, "panelResults(" + j + ")")).join("") +
+          '</div><section id="out"></section><div class="actions">' +
+          B("ייצוא תוצאות ותמלולים", "exportResults()") +
+          (activeSurvey >= 0 ? B("רענון תוצאות", "refreshData()") : "") +
+          "</div>",
+        activeSurvey < 0
+          ? B("חזרה לעורך", "editor()") + B("מענה נוסף", "home()")
+          : B("הסקרים שלי", "manage()"),
       );
+      panelResults(tabIndex);
+    }
+    function exportResults() {
+      download({
+        s: data.s,
+        rows: data.rows.map(({ drafts, ...r }) => ({
+          ...r,
+          a: r.a.map((x) => (x?.voice ? "הקלטה" : x)),
+        })),
+      });
+    }
+    async function results(j, refresh = false) {
+      try {
+        const next = await api("data/" + list[j].id);
+        if (!refresh) {
+          person = 0;
+          tabIndex = 0;
+        }
+        activeSurvey = j;
+        data = next;
+        dashboard();
+      } catch {
+        error("טעינת המענים נכשלה. נסו שוב.");
+      }
+    }
+    function refreshData() {
+      if (
+        data.rows.some((r) => Object.keys(r.drafts || {}).length) &&
+        !confirm("רענון ימחק שינויי תמלול שטרם נשמרו. להמשיך?")
+      )
+        return;
+      results(activeSurvey, true);
+    }
+    function previewResults() {
+      data = trial;
+      person = 0;
+      tabIndex = 0;
+      activeSurvey = -1;
+      dashboard();
+    }
+    function draftText(m, n, text) {
+      let r = data.rows[m];
+      (r.drafts ??= {})[n] = text;
+      $("#voice" + m + "x" + n + " small").textContent = "טיוטה שטרם נשמרה";
+    }
+    function route(action, m, n) {
+      return [action, list[activeSurvey].id, data.rows[m].uid, n].join("/");
+    }
+    async function voiceUrl(m, n) {
+      let x = data.rows[m].a[n];
+      if (x.voice === true) x.voice = (await api(route("voice", m, n))).voice;
+      return x.voice;
+    }
+    async function listen(m, n, b) {
+      try {
+        const v = await voiceUrl(m, n);
+        b.outerHTML = answer({ voice: v });
+        await $("#voice" + m + "x" + n + " audio").play();
+      } catch {
+        if (b.isConnected) b.textContent = "טעינה חוזרת";
+      }
+    }
+    async function saveText(m, n) {
+      const r = data.rows[m],
+        box = $("#voice" + m + "x" + n),
+        out = box.querySelector("small"),
+        text = box.querySelector("textarea").value;
+      try {
+        if (activeSurvey >= 0) await api(route("transcript", m, n), { text });
+        (r.text ??= [])[n] = text;
+        if (r.drafts?.[n] === text) delete r.drafts[n];
+        out.textContent =
+          activeSurvey < 0 ? "נשמר בהרצת הניסיון בלבד" : "התמלול נשמר";
+      } catch {
+        out.textContent = "השמירה נכשלה. העתיקו את הטקסט לפני רענון.";
+      }
+    }
+    let recognition = null,
+      processing = false;
+    async function transcribe(m, n) {
+      const box = $("#voice" + m + "x" + n),
+        out = box.querySelector("small"),
+        input = box.querySelector("textarea");
+      if (processing) {
+        out.textContent = "תמלול אחר עדיין פועל.";
+        return;
+      }
+      if (input.value && !confirm("להחליף את הטקסט בתמלול חדש?")) return;
+      if (
+        !recognition &&
+        !confirm(
+          "להוריד את כלי התמלול ואת מודל Whisper לדפדפן? ההורדה הראשונה עשויה להימשך מספר דקות. העיבוד נעשה במכשיר.",
+        )
+      )
+        return;
+      processing = true;
+      const context = data,
+        row = data.rows[m],
+        before = input.value;
+      try {
+        out.textContent = "מכינים את השמע ומורידים את מודל התמלול…";
+        const source = await voiceUrl(m, n);
+        const buf = Uint8Array.from(atob(source.split(",")[1]), (c) =>
+          c.charCodeAt(0),
+        );
+        const ctx = new OfflineAudioContext(1, 1, 16000);
+        const decoded = await ctx.decodeAudioData(buf.buffer);
+        const samples = decoded.getChannelData(0);
+        if (!recognition)
+          recognition = (async () => {
+            const { pipeline, env } =
+              await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js");
+            env.allowLocalModels = false;
+            env.backends.onnx.wasm.numThreads = 1;
+            return pipeline(
+              "automatic-speech-recognition",
+              "Xenova/whisper-tiny",
+              { device: "wasm", dtype: "q8" },
+            );
+          })();
+        const run = await recognition;
+        out.textContent = "מתמללים בעברית…";
+        const result = await run(samples, {
+          language: "hebrew",
+          task: "transcribe",
+          chunk_length_s: 25,
+          stride_length_s: 4,
+        });
+        if (!result.text?.trim()) throw Error();
+        if (
+          context !== data ||
+          (row.drafts?.[n] ?? row.text?.[n] ?? "") !== before
+        )
+          return;
+        (row.drafts ??= {})[n] = result.text.trim();
+        const current = $("#voice" + m + "x" + n);
+        if (current) {
+          current.querySelector("textarea").value = row.drafts[n];
+          current.querySelector("small").textContent =
+            "טיוטה אוטומטית. בדקו מול ההקלטה ולחצו על שמירת תמלול.";
+        }
+      } catch {
+        recognition = null;
+        out.textContent =
+          "התמלול האוטומטי לא הושלם. אפשר להאזין ולתמלל ידנית. המקור נשמר.";
+      } finally {
+        processing = false;
+      }
     }
     if (id) {
       live = true;
