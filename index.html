@@ -629,6 +629,36 @@
         margin: -15px -15px 12px;
       }
     }
+    .participation {
+      min-width: 0;
+      border: 1px solid #cebddf;
+      background: #f7f1fa;
+      border-radius: 17px;
+      margin: 20px 0 8px;
+      padding: 16px;
+    }
+    .participation legend {
+      font-weight: 700;
+      color: #563278;
+    }
+    .participation label {
+      cursor: pointer;
+    }
+    .importBox {
+      width: min(620px, 96%);
+      max-height: 90vh;
+    }
+    .importLine {
+      background: #f4effa;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .importBox .actions {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      padding-block: 6px;
+    }
   </style>
   <header>
     <strong><i></i>בנחת</strong>
@@ -930,6 +960,7 @@
       return x;
     }
     function home(reset = true) {
+      if (!canSubmit()) return;
       if (reset) {
         runs.delete(draftId || "sample");
         a = [];
@@ -947,7 +978,10 @@
           s.qs.length +
           " שאלות · ללא הרשמה</p><small>" +
           (live
-            ? "התשובות יישמרו אצל החוקרת. הקלטות יוכלו לעבור תמלול אצל החוקרת. " +
+            ? (s.once
+                ? "מענה חד־פעמי בדפדפן. לאחר השליחה יישמר סימון מקומי בדפדפן זה. "
+                : "") +
+              "התשובות יישמרו אצל החוקרת. הקלטות יוכלו לעבור תמלול אצל החוקרת. " +
               (s.ai
                 ? "טקסט והקלטות יועברו ל־OpenAI לתמלול ולניתוח אוטומטי. "
                 : "") +
@@ -1465,8 +1499,9 @@
       busy = true;
       document.querySelectorAll("button").forEach((e) => (e.disabled = true));
       try {
-        if (live) await api("answer/" + id, { a, consent: true });
-        else {
+        if (live) {
+          if (!(await submitLive())) return;
+        } else {
           if (!trial || JSON.stringify(trial.s) !== JSON.stringify(s))
             trial = { s: structuredClone(s), rows: [] };
           trial.rows.push({ a: structuredClone(a), text: [] });
@@ -1530,6 +1565,286 @@
       editor(s.qs.length - 1);
       changed();
     }
+    function participation() {
+      return `<fieldset class="participation"><legend>הגדרות השתתפות ופרטיות</legend>
+ <label><input type="radio" name="repeat" ${s.once ? "" : "checked"} onchange="s.once=false;changed()"> מענה חופשי</label>
+ <label><input type="radio" name="repeat" ${s.once ? "checked" : ""} onchange="s.once=true;changed()"> מענה חד־פעמי בדפדפן</label>
+ <small>ההגבלה חלה על הסקר הזה בלבד. אחרי שליחה מוצלחת יישמר סימון בדפדפן. מכשיר אחר או ניקוי נתוני האתר יאפשרו מענה נוסף. בדמו אפשר תמיד לענות שוב.</small>
+ </fieldset><div class="actions">${B("ייבוא מ־Word או PDF", "importBox(false)")}${B("סיוע בבינה מלאכותית", "importBox(true)")}</div>`;
+    }
+    function marker() {
+      return "benachat:submitted:" + id;
+    }
+    function canSubmit() {
+      if (!live || !s.once) return true;
+      try {
+        if (localStorage.getItem(marker()) === "1") {
+          view(
+            art +
+              "<h1>כבר התקבל מענה</h1><p>הסקר הזה מאפשר שליחה אחת מהדפדפן הנוכחי. תודה על ההשתתפות.</p>",
+          );
+          return false;
+        }
+        const test = marker() + ":test";
+        localStorage.setItem(test, "1");
+        localStorage.removeItem(test);
+        return true;
+      } catch {
+        view(
+          "<h1>אחסון האתר חסום</h1><p>כדי להגביל את המענה לפעם אחת נדרשת אפשרות לשמור סימון בדפדפן. יש לאפשר אחסון נתוני אתר ולרענן את הדף.</p>",
+        );
+        return false;
+      }
+    }
+    async function submitLive() {
+      const submit = async () => {
+        if (!canSubmit()) return false;
+        await api("answer/" + id, { a, consent: true });
+        if (s.once)
+          try {
+            localStorage.setItem(marker(), "1");
+          } catch {
+            view(
+              "<h1>התשובות התקבלו</h1><p>לא ניתן לשמור סימון בדפדפן. אין צורך לשלוח שוב.</p>",
+            );
+            return false;
+          }
+        return true;
+      };
+      return s.once && navigator.locks
+        ? navigator.locks.request(marker(), submit)
+        : submit();
+    }
+    async function readQuestionsFile(file) {
+      if (file.size > 10000000) throw Error("נא לבחור קובץ עד 10 מ״ב.");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (/\.docx$/i.test(file.name)) {
+        const { unzipSync, strFromU8 } =
+          await import("https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js");
+        const xml = unzipSync(bytes, {
+          filter: (f) =>
+            f.name === "word/document.xml" && f.originalSize <= 8000000,
+        })["word/document.xml"];
+        if (!xml) throw Error("מסמך Word לא תקין או גדול מדי.");
+        const doc = new DOMParser().parseFromString(
+          strFromU8(xml),
+          "application/xml",
+        );
+        return [...doc.getElementsByTagNameNS("*", "p")]
+          .map((p) =>
+            [...p.getElementsByTagNameNS("*", "*")]
+              .map((x) =>
+                x.localName === "t"
+                  ? x.textContent
+                  : x.localName === "br"
+                    ? "\n"
+                    : x.localName === "tab"
+                      ? " "
+                      : "",
+              )
+              .join(""),
+          )
+          .join("\n");
+      }
+      if (!/\.pdf$/i.test(file.name))
+        throw Error("יש לבחור PDF או מסמך Word בסיומת DOCX.");
+      const pdf =
+        await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+      pdf.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+      const doc = await pdf.getDocument({ data: bytes, isEvalSupported: false })
+        .promise;
+      try {
+        if (doc.numPages > 50) throw Error("אפשר לייבא עד 50 עמודים בבת אחת.");
+        let pages = [];
+        for (let page = 1; page <= doc.numPages; page++) {
+          const text = await (await doc.getPage(page)).getTextContent();
+          let lines = [],
+            line = [],
+            y = null;
+          function flush() {
+            if (line.length) {
+              const rtl = line.some((x) => x.dir === "rtl");
+              line.sort(
+                (a, b) => (rtl ? -1 : 1) * (a.transform[4] - b.transform[4]),
+              );
+              lines.push(
+                line
+                  .map((x) => x.str)
+                  .join(" ")
+                  .trim(),
+              );
+              line = [];
+            }
+          }
+          for (const x of text.items) {
+            if (typeof x.str !== "string") continue;
+            if (y !== null && Math.abs(x.transform[5] - y) > 4) flush();
+            if (x.str.trim()) line.push(x);
+            y = x.transform[5];
+            if (x.hasEOL) flush();
+          }
+          flush();
+          pages.push(lines.join("\n"));
+        }
+        return pages.join("\n");
+      } finally {
+        await doc.destroy();
+      }
+    }
+    function splitQuestions(raw) {
+      const lines = raw
+        .replace(/[\u200e\u200f\u202a-\u202e]/g, "")
+        .split(/\r?\n/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+      let result = [];
+      for (const line of lines) {
+        if (/^([-•*]|[א-תa-zA-Z][.)])\s+/.test(line) && result.length) {
+          const q = result.at(-1);
+          q.o.push(line.replace(/^\S+\s+/, ""));
+          continue;
+        }
+        const parts = line
+          .replace(/^(?:שאלה\s*)?\d+[.):\-]\s*/, "")
+          .split("|")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        if (!parts.length) continue;
+        const t = parts.shift(),
+          k = types.indexOf(parts[0]);
+        if (k !== -1) parts.shift();
+        result.push({ t, k, o: parts });
+      }
+      return result.map(({ t, k, o }) => ({
+        t,
+        k: k < 0 ? (o.length >= 2 ? 1 : 0) : k,
+        o: o.join("\n"),
+      }));
+    }
+    function importBox(ai) {
+      const d = document.createElement("dialog");
+      d.className = "importBox";
+      d.setAttribute("aria-labelledby", "importTitle");
+      d.innerHTML =
+        '<h2 id="importTitle">' +
+        (ai ? "הכנת שאלות בסיוע בינה מלאכותית" : "ייבוא שאלות") +
+        "</h2>" +
+        (ai
+          ? '<p>הכיני בקשה להעתקה לכלי הבינה שבחרת. הדביקי את התשובה כאן לבדיקה. אין חיבור אוטומטי לחשבון שלך.</p><label>מטרת הסקר, קהל היעד ומספר השאלות<textarea id="goal"></textarea></label><button id="make">הכנת בקשה להעתקה</button><section id="promptBox" hidden><label>בקשה מוכנה<textarea readonly id="prompt"></textarea></label><button id="copy">העתקה</button></section>'
+          : '<label>קובץ Word ‏(DOCX) או PDF עם טקסט<input type="file" accept=".docx,.pdf"></label><small>הקובץ נקרא בדפדפן. קובץ סרוק דורש המרה לטקסט לפני הייבוא.</small>') +
+        '<label>שאלות לבדיקה<textarea id="raw" placeholder="כל שאלה בשורה חדשה"></textarea></label><small>אפשרויות בחירה בשורות עם מקף ורווח מתחת לשאלה, או באותה שורה בהפרדה באמצעות |. מחקי כותרות והוראות מיותרות.</small><p id="status" role="status"></p><div id="reviewLines"></div><div class="actions"><button id="inspect">עדכון התצוגה</button><button id="apply" class="go" disabled>הוספה לסקר</button><button id="cancelImport">ביטול</button></div>';
+      document.body.append(d);
+      d.showModal();
+      const el = (x) => d.querySelector(x),
+        raw = el("#raw"),
+        status = el("#status"),
+        apply = el("#apply");
+      const exit = () => d.close();
+      d.onclose = () => d.remove();
+      el("#cancelImport").onclick = exit;
+      let parsed = [];
+      function inspect() {
+        parsed = splitQuestions(raw.value);
+        apply.disabled = !parsed.length || parsed.length > 150;
+        status.textContent =
+          parsed.length > 150
+            ? "ניתן להוסיף עד 150 שאלות בכל ייבוא."
+            : parsed.length
+              ? "זוהו " +
+                parsed.length +
+                " שאלות. סמני את השאלות להוספה. אפשר לשנות את הסוג והנוסח בעורך."
+              : "לא נמצא טקסט. אפשר להדביק שאלות ידנית.";
+        el("#reviewLines").innerHTML = apply.disabled
+          ? ""
+          : parsed
+              .map(
+                (q, j) =>
+                  '<label class="importLine"><input type="checkbox" checked> ' +
+                  esc(q.t) +
+                  "<br><small>" +
+                  types[q.k] +
+                  " · " +
+                  esc(q.o.split("\n").join(" / ")) +
+                  "</small></label>",
+              )
+              .join("");
+      }
+      el("#inspect").onclick = inspect;
+      raw.oninput = () => {
+        apply.disabled = true;
+        status.textContent = "לחצי על עדכון התצוגה לבדיקת השאלות.";
+        el("#reviewLines").innerHTML = "";
+      };
+      if (ai) {
+        el("#make").onclick = () => {
+          el("#promptBox").hidden = false;
+          el("#prompt").value =
+            "הצע שאלות לסקר בעברית לפי התיאור הבא. אל תוסיף פרטים מזהים או כותרות. כתוב כל שאלה בשורה אחת בפורמט נוסח השאלה | סוג | אפשרות א | אפשרות ב. הוסף אפשרויות רק לבחירה אחת או לבחירה מרובה. הסוגים המותרים הם " +
+            types.join(", ") +
+            ".\n" +
+            el("#goal").value;
+          el("#prompt").select();
+        };
+        el("#copy").onclick = async () => {
+          el("#prompt").select();
+          try {
+            await navigator.clipboard.writeText(el("#prompt").value);
+            el("#copy").textContent = "הועתק";
+          } catch {
+            el("#copy").textContent = "הטקסט מסומן להעתקה ידנית";
+          }
+        };
+      } else
+        el("input[type=file]").onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          status.textContent = "קוראים את הקובץ…";
+          apply.disabled = true;
+          raw.disabled = true;
+          el("#inspect").disabled = true;
+          e.target.disabled = true;
+          el("#reviewLines").innerHTML = "";
+          try {
+            const text = await readQuestionsFile(f);
+            raw.value = text.trim();
+            inspect();
+          } catch (err) {
+            raw.value = "";
+            status.textContent = /[א-ת]/.test(err.message)
+              ? err.message
+              : "קריאת הקובץ נכשלה. אפשר להדביק את תוכן המסמך בשדה.";
+          } finally {
+            e.target.disabled = false;
+            raw.disabled = false;
+            el("#inspect").disabled = false;
+          }
+        };
+      apply.onclick = () => {
+        const choices = d.querySelectorAll("#reviewLines input");
+        const selected = parsed.filter((_, i) => choices[i].checked);
+        if (!selected.length) {
+          status.textContent = "יש לבחור לפחות שאלה אחת.";
+          return;
+        }
+        if (
+          s.qs.length === 1 &&
+          !s.qs[0].t &&
+          !s.qs[0].url &&
+          !s.qs[0].o &&
+          !s.qs[0].section &&
+          !s.qs[0].req &&
+          !s.qs[0].k
+        )
+          s.qs = [];
+        const first = s.qs.length;
+        s.qs.push(...selected);
+        exit();
+        editor(first);
+        changed();
+      };
+    }
+
     function editor(f) {
       if (paused?.survey !== s) paused = null;
       view(
@@ -1541,6 +1856,7 @@
           B("שמירת טיוטה", "saveDraft(true)") +
           '<small id="saveState" role="status">שמירה אוטומטית בדפדפן בעת עריכה</small></div>' +
           field("כותרת", "title", s.title) +
+          participation() +
           field("פתיח ומטרת המחקר", "intro", s.intro, "", true) +
           s.qs
             .map(
